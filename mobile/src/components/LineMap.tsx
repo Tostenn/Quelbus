@@ -1,9 +1,10 @@
-import { Camera, GeoJSONSource, Layer, Map } from '@maplibre/maplibre-react-native'
-import { useMemo } from 'react'
+import { Camera, GeoJSONSource, Layer, Map, type CameraRef } from '@maplibre/maplibre-react-native'
+import { useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
-import type { StopSummary } from '@/lib/api'
+import type { LineType, LiveBus, StopSummary } from '@/lib/api'
 import { MAP_STYLE_URL } from '@/lib/config'
 import { boundsOf } from '@/lib/geo'
+import { BusMarker, mapStyles, MapTool } from './MapParts'
 import { colors } from './theme'
 
 type Props = {
@@ -14,14 +15,18 @@ type Props = {
   boardId?: number
   alightId?: number
   user?: { lat: number; lng: number } | null
-  height?: number
+  /** Bus en direct sur ce sens */
+  buses: LiveBus[]
+  line: { ref: string | null; type: LineType }
+  /** Hauteur cachée par le panneau du bas */
+  bottomInset: number
 }
 
 /**
- * Carte d'un sens de ligne : tracé, arrêts, montée et descente mises en avant.
+ * Carte plein écran d'un sens de ligne : tracé, arrêts, montée et descente mises en avant.
  * Entre la montée et la descente, le tracé est plein ; ailleurs il est pâli.
  */
-export default function LineMap({ geometry, stops, color, boardId, alightId, user, height = 300 }: Props) {
+export default function LineMap({ geometry, stops, color, boardId, alightId, user, buses, line, bottomInset }: Props) {
   const { route, stopPoints, highlights, bounds } = useMemo(() => {
     // Sans tracé relevé, on relie les arrêts dans l'ordre
     const segments = geometry?.length ? geometry : [stops.map((s) => [s.lat, s.lng] as [number, number])]
@@ -88,10 +93,21 @@ export default function LineMap({ geometry, stops, color, boardId, alightId, use
     }
   }, [geometry, stops, boardId, alightId, user])
 
+  const camera = useRef<CameraRef>(null)
+  const padding = { top: 48, right: 40, bottom: bottomInset + 32, left: 40 }
+
   return (
-    <View style={[styles.wrap, { height }]}>
-      <Map style={StyleSheet.absoluteFill} mapStyle={MAP_STYLE_URL} touchPitch={false} touchRotate={false} compass={false}>
-        {bounds && <Camera initialViewState={{ bounds, padding: { top: 40, right: 40, bottom: 40, left: 40 } }} />}
+    <View style={StyleSheet.absoluteFill}>
+      <Map
+        style={StyleSheet.absoluteFill}
+        mapStyle={MAP_STYLE_URL}
+        touchPitch={false}
+        touchRotate={false}
+        compass={false}
+        logo={false}
+        attributionPosition={{ top: 12, left: 12 }}
+      >
+        {bounds && <Camera ref={camera} initialViewState={{ bounds, padding }} />}
 
         <GeoJSONSource id="route" data={route}>
           <Layer
@@ -156,11 +172,27 @@ export default function LineMap({ geometry, stops, color, boardId, alightId, use
             paint={{ 'text-color': colors.ink, 'text-halo-color': '#ffffff', 'text-halo-width': 2 }}
           />
         </GeoJSONSource>
+
+        {buses.map((bus) => (
+          <BusMarker key={bus.id} bus={bus} line={line} />
+        ))}
       </Map>
+      <View style={mapStyles.tools}>
+        {user && (
+          <MapTool
+            icon="locate"
+            label="Voir ma position"
+            onPress={() => camera.current?.flyTo({ center: [user.lng, user.lat], zoom: 15, padding, duration: 600 })}
+          />
+        )}
+        {bounds && (
+          <MapTool
+            icon="scan-outline"
+            label="Voir tout le trajet"
+            onPress={() => camera.current?.fitBounds(bounds, { padding, duration: 600 })}
+          />
+        )}
+      </View>
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  wrap: { borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceSoft },
-})

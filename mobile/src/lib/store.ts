@@ -26,8 +26,9 @@ const listeners = new Set<() => void>()
 function emit() {
   listeners.forEach((listener) => listener())
   // On ne garde que les préférences : le trajet en cours repart de zéro à chaque ouverture
-  const { city, recents, types, welcomed } = state
-  AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ city, recents, types, welcomed })).catch(() => {})
+  // (le filtre de transport aussi : oublié d'une fois sur l'autre, il cachait des lignes)
+  const { city, recents, welcomed } = state
+  AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ city, recents, welcomed })).catch(() => {})
 }
 
 export function setState(patch: Partial<AppState> | ((s: AppState) => Partial<AppState>)) {
@@ -56,9 +57,6 @@ export async function hydrate(): Promise<void> {
       ...state,
       city: CITIES.some((c) => c.slug === saved.city) ? saved.city! : state.city,
       recents: Array.isArray(saved.recents) ? saved.recents.filter(isPlace).slice(0, MAX_RECENTS) : [],
-      types: Array.isArray(saved.types)
-        ? saved.types.filter((t): t is LineType => t === 'sotra' || t === 'gbaka' || t === 'woro-woro')
-        : [],
       welcomed: saved.welcomed === true,
     }
     listeners.forEach((listener) => listener())

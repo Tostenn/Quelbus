@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import LineBadge from './LineBadge'
 import { fetchLinesNear, type LineRef, type LineSummary } from '../lib/api'
 import { normalize, TYPE_LABELS } from '../lib/search'
+import { canShareLive } from '../lib/trips'
 import { useApi } from '../lib/useApi'
 
 type Props = { lat: number; lng: number }
@@ -41,7 +42,7 @@ function LinePicker({ lat, lng }: Props) {
   useEffect(() => {
     const controller = new AbortController()
     fetchLinesNear(lat, lng, controller.signal)
-      .then(setNear)
+      .then((lines) => setNear(lines.filter((line) => canShareLive(line.type))))
       .catch(() => !controller.signal.aborted && setNear([]))
     return () => controller.abort()
   }, [lat, lng])
@@ -50,6 +51,7 @@ function LinePicker({ lat, lng }: Props) {
   const found = words.length
     ? (all ?? [])
         .filter((line) => {
+          if (!canShareLive(line.type)) return false
           const text = normalize(`${line.ref ?? ''} ${line.name}`)
           return words.every((word) => text.includes(word))
         })

@@ -6,6 +6,7 @@ import LineBadge from '@/components/LineBadge'
 import { colors, radius } from '@/components/theme'
 import { Muted, ui } from '@/components/ui'
 import { fetchLines, fetchLinesNear } from '@/lib/api'
+import { canShareLive } from '@/lib/live'
 import { useLocation } from '@/lib/location'
 import { lineTitle, normalize, TYPE_LABELS } from '@/lib/search'
 import { useCity } from '@/lib/store'
@@ -16,7 +17,8 @@ export default function OnBoardScreen() {
   const city = useCity()
   const [text, setText] = useState('')
   const { position, status } = useLocation({ auto: true })
-  const all = useQuery({ queryKey: ['lines', city.slug], queryFn: ({ signal }) => fetchLines(city.slug, signal) })
+  const lineList = useQuery({ queryKey: ['lines', city.slug], queryFn: ({ signal }) => fetchLines(city.slug, signal) })
+  const all = { ...lineList, data: lineList.data?.filter((l) => canShareLive(l.type)) }
   const near = useQuery({
     queryKey: ['lines-near', position?.lat.toFixed(3), position?.lng.toFixed(3)],
     queryFn: ({ signal }) => fetchLinesNear(position!.lat, position!.lng, signal),
@@ -27,14 +29,15 @@ export default function OnBoardScreen() {
   const found = useMemo(() => {
     if (!query) return null
     return (
-      (all.data ?? [])
-        .filter((l) => normalize(`${l.ref ?? ''} ${l.name}`).includes(query))
+      (lineList.data ?? [])
+        .filter((l) => canShareLive(l.type) && normalize(`${l.ref ?? ''} ${l.name}`).includes(query))
         // Le numéro exact d'abord : « 8 » propose la ligne 8 avant la 81
         .sort((a, b) => Number(normalize(b.ref ?? '') === query) - Number(normalize(a.ref ?? '') === query))
     )
-  }, [all.data, query])
+  }, [lineList.data, query])
 
-  const nearby = near.data?.length ? near.data : null
+  const nearBuses = near.data?.filter((l) => canShareLive(l.type)) ?? []
+  const nearby = nearBuses.length ? nearBuses : null
   const searchingNear = !found && (status === 'locating' || near.isLoading)
   const lines = searchingNear ? [] : (found ?? nearby ?? all.data ?? [])
   const hint = searchingNear

@@ -7,7 +7,7 @@ import { TripStatus } from '@/components/TripShare'
 import { Button, Card, FieldLabel, Muted, ui } from '@/components/ui'
 import type { LineType, Place } from '@/lib/api'
 import { CITIES, cityAt } from '@/lib/cities'
-import { locationMessage, useLocation } from '@/lib/location'
+import { locationMessage, myPlace, useLocation } from '@/lib/location'
 import { MY_POSITION, TYPE_FILTERS } from '@/lib/search'
 import { choosePlace, setState, swapPlaces, useAppState, useCity } from '@/lib/store'
 import { isSharing, useTrip } from '@/lib/trips'
@@ -50,10 +50,18 @@ export default function TripScreen() {
   const locate = async () => {
     const position = await request()
     if (!position) return
-    choosePlace('from', { name: MY_POSITION, ...position }, false)
+    choosePlace('from', myPlace(position), false)
     // On suit la ville où l'on se trouve
     const here = cityAt(position)
     if (here) setState({ city: here.slug })
+  }
+
+  // « Ma position » a pu être choisie plus tôt, ailleurs : on la reprend au moment de chercher
+  const search = async () => {
+    const field = from?.name === MY_POSITION ? 'from' : to?.name === MY_POSITION ? 'to' : null
+    const position = field && (await request())
+    if (field && position) choosePlace(field, myPlace(position), false)
+    router.push('/resultats')
   }
 
   const toggleType = (type: LineType) =>
@@ -119,7 +127,8 @@ export default function TripScreen() {
           label="Trouver mon bus"
           icon="search"
           disabled={!from || !to}
-          onPress={() => router.push('/resultats')}
+          loading={status === 'locating'}
+          onPress={() => void search()}
         />
       </View>
       {(!from || !to) && <Muted style={styles.hint}>Choisissez un départ et une destination.</Muted>}

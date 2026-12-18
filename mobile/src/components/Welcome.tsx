@@ -2,8 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { cityAt } from '@/lib/cities'
-import { useLocation } from '@/lib/location'
-import { MY_POSITION } from '@/lib/search'
+import { myPlace, useLocation } from '@/lib/location'
 import { setState } from '@/lib/store'
 import { colors, space } from './theme'
 import { Button, Muted, ui, type IconName } from './ui'
@@ -31,7 +30,7 @@ export default function Welcome() {
     // Refusée ou introuvable : l'app s'ouvre quand même, la position se redemande là où elle sert
     setState({
       welcomed: true,
-      ...(position && city ? { from: { name: MY_POSITION, ...position }, city: city.slug } : {}),
+      ...(position && city ? { from: myPlace(position), city: city.slug } : {}),
     })
   }
 

@@ -8,7 +8,7 @@ import { FieldLabel, Muted, ui, type IconName } from '@/components/ui'
 import { fetchSuggestions, type Place } from '@/lib/api'
 import { cityAt } from '@/lib/cities'
 import { ApiError } from '@/lib/http'
-import { locationMessage, useLocation } from '@/lib/location'
+import { locationMessage, myPlace, useLocation } from '@/lib/location'
 import { MY_POSITION, plural } from '@/lib/search'
 import { choosePlace, setState, useAppState, useCity } from '@/lib/store'
 
@@ -66,7 +66,7 @@ export default function PlacePicker() {
     if (!position) return
     const here = cityAt(position)
     if (here) setState({ city: here.slug })
-    pick({ name: MY_POSITION, ...position }, false)
+    pick(myPlace(position), false)
   }
 
   const searching = query.length >= 2

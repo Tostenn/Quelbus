@@ -25,6 +25,14 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="direct"
+        options={{
+          title: 'En direct',
+          headerTitle: 'Les bus en direct',
+          tabBarIcon: ({ color, size }) => <Ionicons name="radio" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
         name="proches"
         options={{
           title: 'Près de moi',

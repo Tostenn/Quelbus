@@ -20,7 +20,7 @@ import { lineTitle, TYPE_LABELS } from '../lib/search'
 import { breadcrumb } from '../lib/seo'
 import { useApi } from '../lib/useApi'
 import { useLiveLocation } from '../lib/useLiveLocation'
-import { seenLabel, useLiveBuses } from '../lib/trips'
+import { canShareLive, seenLabel, useLiveBuses } from '../lib/trips'
 import { usePageMeta } from '../lib/usePageMeta'
 
 const LineMap = lazy(() => import('../components/LineMap'))
@@ -252,7 +252,7 @@ export default function Line() {
                 />
               )}
 
-              {stops.length > 1 && (
+              {stops.length > 1 && canShareLive(line.type) && (
                 <TripShare
                   lineId={line.id}
                   fixedDirectionId={trip ? direction.id : null}

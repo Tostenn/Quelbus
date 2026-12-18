@@ -12,6 +12,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Modifié
 
+- « Je suis dans ce bus » n'est plus proposé pour les gbakas et les wôrô-wôrôs, sur le site et dans l'app.
+- App mobile : « Ma position » est mesurée avec le GPS au moment de chercher (elle pouvait être ancienne ou fausse de 200 m, et faire perdre des lignes), une position trop floue est signalée, et le filtre de transport ne reste plus d'une ouverture à l'autre.
 - Changements de bus plus lisibles : quand les deux arrêts portent le même nom (un de chaque côté de la route), QuelBus écrit « Changement à Station Mobile · l’arrêt du 90 est à 47 m » au lieu de « de Station Mobile à Station Mobile ». Même logique au départ et à l’arrivée, et élision des noms (« d’Adjamé »).
 - Email d'inscription réécrit : les contributeurs sont invités sur le groupe WhatsApp et à vérifier une ligne ; les utilisateurs apprennent qu'ils seront prévenus des nouveautés par email et qu'un groupe WhatsApp existe pour échanger.
 - La vidéo de présentation de l'accueil est maintenant celle de YouTube (lecteur chargé au clic, sans cookies) ; les fichiers vidéo locaux sont retirés.
@@ -24,6 +26,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- App mobile : onglet « En direct », avec les bus en ce moment sur une carte plein écran. La fiche d'une ligne a aussi sa carte en plein écran, avec un panneau à glisser et les bus en direct.
 - Après « Rejoins-moi ici », QuelBus demande « Vous êtes dans un bus ? » : l'usager choisit sa ligne (celles qui passent autour de lui d'abord) et sa position continue d'être partagée en direct, jusqu'à ce qu'il arrête.
 - App mobile : « Je suis dans ce bus » montre le bus en direct depuis la fiche d'une ligne ou l'accueil. Sur Android, le partage continue écran éteint, avec une notification, et se coupe seul après 3 heures.
 - App mobile : à la première ouverture, un écran explique à quoi sert la position et propose de la partager.

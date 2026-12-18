@@ -23,6 +23,9 @@ export type LiveBus = {
   direction?: { id: number; name: string; destination: string | null }
 }
 
+/** « Je suis dans ce bus » n'a de sens que pour un bus : pas de partage pour les gbakas et wôrô-wôrôs. */
+export const canShareLive = (type: LineType) => type !== 'gbaka' && type !== 'woro-woro'
+
 /** Au-delà, une position n'est plus « en direct » (comme côté API) */
 export const FRESH_SECONDS = 180
 

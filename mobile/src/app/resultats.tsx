@@ -9,7 +9,8 @@ import { colors } from '@/components/theme'
 import { Button, Card, Empty, ErrorView, FieldLabel, Loading, Muted, ui } from '@/components/ui'
 import { fetchSearch, type SearchResponse } from '@/lib/api'
 import { ApiError } from '@/lib/http'
-import { formatDistance, plural, RADII } from '@/lib/search'
+import { isRough } from '@/lib/location'
+import { formatDistance, plural, RADII, TYPE_FILTERS } from '@/lib/search'
 import { setState, useAppState } from '@/lib/store'
 
 function Summary({ data }: { data: SearchResponse }) {
@@ -95,6 +96,13 @@ export default function ResultsScreen() {
         </Text>
       </Card>
 
+      {isRough(from) && (
+        <Text style={styles.note}>
+          Votre position n’est connue qu’à {formatDistance(from.accuracy ?? 0)} près : des bus peuvent manquer. Activez la
+          « position exacte » de QuelBus dans les réglages du téléphone, ou tapez votre arrêt de départ.
+        </Text>
+      )}
+
       <Summary data={data} />
 
       {sections.length === 0 ? (
@@ -108,6 +116,19 @@ export default function ResultsScreen() {
       ) : (
         sections
       )}
+
+      <FieldLabel>Types de transport</FieldLabel>
+      <View style={styles.chips}>
+        <Chip label="Tous" selected={types.length === 0} onPress={() => setState({ types: [] })} />
+        {TYPE_FILTERS.map(({ value, label }) => (
+          <Chip
+            key={value}
+            label={label}
+            selected={types.length === 1 && types[0] === value}
+            onPress={() => setState({ types: [value] })}
+          />
+        ))}
+      </View>
 
       <FieldLabel>Marche maximale jusqu’à l’arrêt</FieldLabel>
       <View style={styles.chips}>

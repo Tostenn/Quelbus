@@ -39,7 +39,7 @@ const busText = (bus: LiveBus) =>
 export default function Live() {
   usePageMeta(
     'Les bus en direct | QuelBus',
-    'Les bus SOTRA, gbakas et wôrô-wôrôs en ce moment sur la carte, grâce aux voyageurs qui partagent leur position.',
+    'Les bus en ce moment sur la carte, grâce aux voyageurs qui partagent leur position.',
   )
   const { buses, loaded } = useAllLiveBuses()
   const now = useNow()

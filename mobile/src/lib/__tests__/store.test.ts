@@ -21,7 +21,8 @@ describe('store', () => {
     )
     await hydrate()
     expect(getState().city).toBe('abidjan')
-    expect(getState().types).toEqual(['gbaka'])
+    // Un filtre oublié d'une ouverture à l'autre cacherait des lignes
+    expect(getState().types).toEqual([])
     expect(getState().recents).toEqual([{ name: 'Plateau', lat: 5.32, lng: -4.02 }])
   })
 

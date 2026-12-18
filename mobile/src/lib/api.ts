@@ -7,7 +7,8 @@ import { getJson } from './http'
 
 export type LineType = 'sotra' | 'gbaka' | 'woro-woro' | 'autre'
 
-export type Place = { name: string; lat: number; lng: number }
+/** `accuracy` : précision en mètres, pour la position du téléphone seulement. */
+export type Place = { name: string; lat: number; lng: number; accuracy?: number }
 
 export type Suggestion = Place & { stops: number }
 
@@ -156,6 +157,29 @@ export async function fetchLinesNear(lat: number, lng: number, signal?: AbortSig
   const lines = new Map<number, LineRef>()
   for (const s of [stop, ...others]) s?.lines.forEach(({ line }) => lines.set(line.id, line))
   return [...lines.values()].sort((a, b) => Number(b.type === 'sotra') - Number(a.type === 'sotra'))
+}
+
+type LiveStop = { id: number; name: string; slug: string; sequence: number }
+
+/** Un bus en ce moment, d'après les voyageurs qui partagent leur position. */
+export type LiveBus = {
+  id: string
+  direction_id: number
+  lat: number
+  lng: number
+  seen_seconds_ago: number
+  reporters: number
+  last_stop: LiveStop | null
+  next_stop: LiveStop | null
+  /** Présents quand on demande toutes les lignes */
+  line?: { id: number; ref: string | null; name: string; slug: string; type: LineType; city: string | null }
+  direction?: { id: number; name: string; destination: string | null }
+}
+
+/** Bus en direct : ceux d'une ligne, ou tous. */
+export async function fetchLive(slug?: string, signal?: AbortSignal): Promise<LiveBus[]> {
+  const path = slug ? `/lines/${encodeURIComponent(slug)}/live` : '/live'
+  return (await getJson<{ data?: LiveBus[] }>(path, undefined, signal)).data ?? []
 }
 
 export async function fetchArrivals(
