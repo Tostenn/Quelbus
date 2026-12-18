@@ -50,6 +50,27 @@ Tout se fait dans le cloud avec **EAS Build** :
 3. GitHub > Actions > **Mobile build (EAS)** > Run workflow, profil `preview`, plateforme `android`.
 4. Quand la compilation est finie (sur expo.dev), ouvrir le lien sur le téléphone et installer l'APK.
 
+## Distribuer l'APK sur le site
+
+En attendant le Play Store, la page [quelbus.ci/application](https://quelbus.ci/application) propose l'APK joint à la
+**dernière release GitHub**. Il se compile sur un PC, sans EAS :
+
+1. Prérequis : JDK 17 (`JAVA_HOME`), SDK Android (`ANDROID_HOME` ; versions dans
+   `node_modules/react-native/gradle/libs.versions.toml`) et la clé de signature dans `~/.quelbus`.
+2. Nouvelle version : augmenter `expo.version` **et** `expo.android.versionCode` dans `app.json`.
+3. `npm ci` puis `npm run apk` : le fichier signé est `mobile/dist/quelbus.apk`.
+4. GitHub > Releases > *Draft a new release* : tag `mobile-v0.1.0`, joindre le fichier **sous le nom `quelbus.apk`**,
+   laisser « Set as the latest release » coché. Toute release « latest » du dépôt doit contenir ce fichier.
+5. Mettre à jour `APK_VERSION` et `APK_SIZE` dans `front/src/lib/config.ts`.
+
+**La clé de signature** (`quelbus-release.jks` et `signing.json`) n'est pas dans le dépôt et ne doit jamais y être.
+Sans elle, plus aucune mise à jour n'est possible : gardez-en une copie en lieu sûr.
+
+**Passage au Play Store** : lors de la création de l'app dans la Play Console, choisir cette même clé comme clé de
+signature d'application, et la donner à EAS (`eas credentials`). Sinon, ceux qui ont installé l'APK du site devront le
+désinstaller avant de passer à la version du Play Store. Le `versionCode` doit aussi être supérieur à celui du site
+(`eas build:version:set`, car EAS gère ce numéro à distance).
+
 ## Publier sur les stores
 
 - **Play Store** : profil `production` (fichier `.aab`). Le premier envoi se fait à la main dans la Play Console ;

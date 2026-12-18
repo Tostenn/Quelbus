@@ -133,13 +133,16 @@ export default function Home() {
                 <li>Les bus en direct, grâce aux voyageurs</li>
                 <li>Abidjan, Bouaké, Korhogo, San-Pédro et Yamoussoukro</li>
                 <li>Un lien à envoyer pour qu’on vous rejoigne</li>
+                <li>
+                  <Link to="/application">L’application Android</Link>, à installer depuis ce site
+                </li>
               </ul>
             </div>
             <div>
               <h3>Prochainement</h3>
               <ul className="next-list">
                 <li>Dans combien de minutes arrive votre bus</li>
-                <li>L’application mobile</li>
+                <li>L’application sur le Play Store et sur iPhone</li>
                 <li>Les bateaux-bus et le métro</li>
               </ul>
             </div>
@@ -188,7 +191,7 @@ export default function Home() {
           <div>
             <h2>Être prévenu des nouveautés</h2>
             <p className="lead">
-              Arrivée des bus en minutes, application mobile, nouvelles villes&nbsp;: un email quand c’est en ligne, jamais
+              Arrivée des bus en minutes, application iPhone, nouvelles villes&nbsp;: un email quand c’est en ligne, jamais
               pour autre chose.
             </p>
           </div>

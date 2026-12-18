@@ -10,6 +10,7 @@ import Stop from './pages/Stop'
 import Trip from './pages/Trip'
 import Journey from './pages/Journey'
 import About from './pages/About'
+import MobileApp from './pages/MobileApp'
 import Login from './pages/Login'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
@@ -29,6 +30,7 @@ function App() {
         <Route path="arrets/:slug" element={<Stop />} />
         <Route path="trajet" element={<Trip />} />
         <Route path="trajets/:slug" element={<Journey />} />
+        <Route path="application" element={<MobileApp />} />
         <Route path="a-propos" element={<About />} />
         <Route path="contact" element={<Contact />} />
         <Route path="connexion" element={<Login />} />

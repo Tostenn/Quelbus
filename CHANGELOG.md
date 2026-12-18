@@ -24,6 +24,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- Page `/application` : téléchargement de l’application Android (APK) avec les étapes d’installation, en attendant le Play Store. Le fichier est joint aux releases GitHub ; `npm run apk` (dans `mobile/`) le compile et le signe sur un PC.
 - Sitemap mis à jour chaque heure par le planificateur Laravel (`sitemap:generate`), dans le fichier servi (`SITEMAP_PATH`), réécrit seulement s'il change. Le déploiement du front le régénère aussi.
 - Index des recherches : chaque recherche est enregistrée en file d'attente et rattachée à un arrêt de départ et un arrêt d'arrivée (position GPS comprise), avec les lignes proposées. Aucune IP ni position exacte n'est gardée.
 - Pages trajet `/trajets/depart--arrivee` : « Quel bus pour aller de A à B ? », avec la réponse, les autres trajets vers la même destination et depuis le même départ. Dans le sitemap à partir de 3 recherches.

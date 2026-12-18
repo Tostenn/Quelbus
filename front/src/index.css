@@ -1483,6 +1483,55 @@ main {
   color: var(--muted);
 }
 
+/* « Vous êtes dans un bus ? », après le partage du lieu */
+.on-board {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.on-board-picker {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.on-board-picker ul {
+  display: grid;
+  gap: 8px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.on-board-picker li button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.on-board-picker li button:hover {
+  border-color: var(--ink);
+}
+
+.on-board-picker li button > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -2403,6 +2452,38 @@ dialog.report-sheet::backdrop {
 
 .prose .check-list {
   margin-top: 12px;
+}
+
+/* ---------- Application Android ---------- */
+
+.app-download {
+  margin-top: 24px;
+}
+
+/* Colonne étroite : la ligne reste verticale, même sur grand écran */
+.prose .app-steps {
+  grid-template-columns: none;
+  margin-top: 18px;
+}
+
+.app-steps .route-item {
+  flex-direction: row;
+  gap: 20px;
+  padding: 0 0 24px;
+}
+
+.app-steps .route-item::before {
+  left: 9px;
+  right: auto;
+  top: 20px;
+  bottom: 0;
+  width: 4px;
+  height: auto;
+}
+
+.app-steps .route-item p {
+  margin-top: 0;
+  max-width: none;
 }
 
 /* ---------- Suivi, indicateurs, admin ---------- */

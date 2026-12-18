@@ -113,6 +113,9 @@ export default function Layout() {
                 <li>
                   <Link to="/en-direct">Les bus en direct</Link>
                 </li>
+                <li>
+                  <Link to="/application">Application Android</Link>
+                </li>
               </ul>
             </nav>
             <nav className="footer-col" aria-labelledby="footer-projet">
