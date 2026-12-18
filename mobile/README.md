@@ -61,28 +61,62 @@ Tout se fait dans le cloud avec **EAS Build** :
 3. GitHub > Actions > **Mobile build (EAS)** > Run workflow, profil `preview`, plateforme `android`.
 4. Quand la compilation est finie (sur expo.dev), ouvrir le lien sur le téléphone et installer l'APK.
 
-## Distribuer l'APK sur le site
+## Publier l'app sur le site
 
 En attendant le Play Store, la page [quelbus.ci/application](https://quelbus.ci/application) propose l'APK joint à la
-**dernière release GitHub**. Il se compile sur un PC, sans EAS :
+**dernière release GitHub**. Le workflow **Publier l'app Android sur le site** compile l'APK, le signe, crée le tag
+`mobile-vX.Y.Z` et la release.
 
-1. Prérequis : JDK 17 (`JAVA_HOME`), SDK Android (`ANDROID_HOME` ; versions dans
-   `node_modules/react-native/gradle/libs.versions.toml`) et la clé de signature dans `~/.quelbus`.
-   Sous Windows, remplacer aussi `cmake/3.22.1/bin/ninja.exe` du SDK par [ninja](https://github.com/ninja-build/ninja/releases)
-   1.12 ou plus récent : celui du SDK échoue sur les chemins longs (« ninja: error: mkdir »).
-2. Nouvelle version : augmenter `expo.version` **et** `expo.android.versionCode` dans `app.json`.
-3. `npm ci` puis `npm run apk` : le fichier signé est `mobile/dist/quelbus.apk`.
-4. GitHub > Releases > *Draft a new release* : tag `mobile-v0.1.0`, joindre le fichier **sous le nom `quelbus.apk`**,
-   laisser « Set as the latest release » coché. Toute release « latest » du dépôt doit contenir ce fichier.
-5. Mettre à jour `APK_VERSION` et `APK_SIZE` dans `front/src/lib/config.ts`.
+### Une seule fois : donner la clé de signature à GitHub
 
-**La clé de signature** (`quelbus-release.jks` et `signing.json`) n'est pas dans le dépôt et ne doit jamais y être.
-Sans elle, plus aucune mise à jour n'est possible : gardez-en une copie en lieu sûr.
+Sur le PC qui a la clé (dossier `~/.quelbus`), dans PowerShell. Chaque commande met la valeur dans le presse-papiers :
 
-**Passage au Play Store** : lors de la création de l'app dans la Play Console, choisir cette même clé comme clé de
-signature d'application, et la donner à EAS (`eas credentials`). Sinon, ceux qui ont installé l'APK du site devront le
-désinstaller avant de passer à la version du Play Store. Le `versionCode` doit aussi être supérieur à celui du site
-(`eas build:version:set`, car EAS gère ce numéro à distance).
+```powershell
+# 1. à coller dans le secret ANDROID_KEYSTORE_BASE64
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\.quelbus\quelbus-release.jks")) | Set-Clipboard
+# 2. à coller dans le secret ANDROID_KEYSTORE_PASSWORD
+(Get-Content "$HOME\.quelbus\signing.json" | ConvertFrom-Json).password | Set-Clipboard
+```
+
+Les secrets se créent dans GitHub > Settings > Secrets and variables > Actions > *New repository secret*.
+
+> **Gardez une copie du dossier `~/.quelbus` en lieu sûr**, hors du dépôt : GitHub ne permet pas de relire un secret.
+> Sans cette clé, plus aucune mise à jour n'est possible chez ceux qui ont installé l'app.
+
+### À chaque version
+
+1. **Changer la version** (pas pour la toute première, déjà prête en 0.1.0) :
+   - `mobile/app.json` : `expo.version` (ex. `0.1.1`) **et** `expo.android.versionCode` (+1 à chaque fois) ;
+   - `front/src/lib/config.ts` : `APK_VERSION`, la même version.
+2. **Pousser sur `main`.**
+3. **Tester** : GitHub > Actions > *Publier l'app Android sur le site* > Run workflow, en **décochant** « Créer le tag et
+   la release ». L'APK est en bas de la page du lancement (*Artifacts*) : l'installer sur un téléphone.
+4. **Publier** : relancer le workflow avec la case cochée. Le bouton du site télécharge aussitôt la nouvelle version.
+5. **Mettre le site à jour** sur le serveur : `./deploy/deploy.sh front` (version et taille affichées).
+   Si le workflow signale une autre taille, corriger `APK_SIZE` dans `front/src/lib/config.ts` avant.
+
+Première fois : publier la release **avant** de déployer le site, sinon le bouton de téléchargement mène à une erreur.
+
+Le workflow s'arrête avant de compiler si la version est déjà publiée, si `versionCode` n'a pas augmenté ou si le site
+annonce une autre version. La page télécharge la release marquée « latest » : si vous créez une release à la main pour
+autre chose, décochez « Set as the latest release ».
+
+### Compiler sur son PC
+
+Utile pour tester sans GitHub : `npm ci` puis `npm run apk` donne `mobile/dist/quelbus.apk`, signé. Il faut :
+
+- JDK 17 (`JAVA_HOME`) et le SDK Android (`ANDROID_HOME` ; versions dans
+  `node_modules/react-native/gradle/libs.versions.toml`) ;
+- la clé de signature dans `~/.quelbus` ;
+- sous Windows, remplacer `cmake/3.22.1/bin/ninja.exe` du SDK par [ninja](https://github.com/ninja-build/ninja/releases)
+  1.12 ou plus récent : celui du SDK échoue sur les chemins longs (« ninja: error: mkdir »).
+
+### Passage au Play Store
+
+À la création de l'app dans la Play Console, choisir cette même clé comme clé de signature d'application, et la donner à
+EAS (`eas credentials`). Sinon, ceux qui ont installé l'APK du site devront le désinstaller avant de passer à la version
+du Play Store. Le `versionCode` doit aussi être supérieur à celui du site (`eas build:version:set`, car EAS gère ce
+numéro à distance).
 
 ## Publier sur les stores
 

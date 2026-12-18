@@ -9,4 +9,4 @@ export const PUSHER_CLUSTER: string = import.meta.env.VITE_PUSHER_CLUSTER || 'eu
 /** Application Android : fichier joint à la dernière release GitHub (voir mobile/README.md). */
 export const APK_URL = 'https://github.com/Tostenn/Quelbus/releases/latest/download/quelbus.apk'
 export const APK_VERSION = '0.1.0'
-export const APK_SIZE = 'TAILLE'
+export const APK_SIZE = '66 Mo'

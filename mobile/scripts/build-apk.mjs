@@ -45,7 +45,7 @@ for (const name of entries) {
     if (same) continue
   }
   rmSync(join(work, name), { recursive: true, force: true })
-  cpSync(join(root, name), join(work, name), { recursive: true })
+  cpSync(join(root, name), join(work, name), { recursive: true, verbatimSymlinks: true })
 }
 
 const env = { ...process.env, NODE_ENV: 'production', CI: '1' }
@@ -64,8 +64,14 @@ const signing = {
 for (const [name, value] of Object.entries(signing)) env[`ORG_GRADLE_PROJECT_${name}`] = value
 
 // Téléphones uniquement (64 et 32 bits) : sans les variantes x86 des émulateurs, l'APK est bien plus léger
-execSync(
-  `${windows ? '.\\gradlew.bat' : './gradlew'} :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon --console=plain`,
+// Gradle est lancé sans passer par gradlew : sous Linux, son shell perd les variables dont le nom contient un point
+const java = join(process.env.JAVA_HOME, 'bin', windows ? 'java.exe' : 'java')
+execFileSync(
+  java,
+  [
+    ...['-classpath', join('gradle', 'wrapper', 'gradle-wrapper.jar'), 'org.gradle.wrapper.GradleWrapperMain'],
+    ...[':app:assembleRelease', '-PreactNativeArchitectures=arm64-v8a,armeabi-v7a', '--no-daemon', '--console=plain'],
+  ],
   { cwd: join(work, 'android'), env, stdio: 'inherit' },
 )
 
@@ -73,11 +79,12 @@ const built = join(work, 'android', 'app', 'build', 'outputs', 'apk', 'release',
 const tools = join(process.env.ANDROID_HOME, 'build-tools')
 const latest = readdirSync(tools).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1)
 const certs = execFileSync(
-  join(process.env.JAVA_HOME, 'bin', windows ? 'java.exe' : 'java'),
+  java,
   ['-jar', join(tools, latest, 'lib', 'apksigner.jar'), 'verify', '--print-certs', built],
   { encoding: 'utf8' },
 )
-if (!certs.includes('CN=QuelBus')) fail(`L’APK n’est pas signé avec la clé QuelBus :\n${certs}`)
+// Empreinte publique de la clé QuelBus : un APK signé avec une autre clé ne s'installerait pas par-dessus l'ancien
+if (!certs.includes('bdc150a9adba6557b52e42a504ed7d0981ca55fe74d361ffdfcbfa1b2ee486c2')) fail(`L’APK n’est pas signé avec la clé QuelBus :\n${certs}`)
 
 const out = join(root, 'dist', 'quelbus.apk')
 mkdirSync(dirname(out), { recursive: true })
