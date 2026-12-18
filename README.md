@@ -6,7 +6,6 @@
 
 Indiquez d'où vous partez et où vous allez : QuelBus vous montre les lignes de bus qui y vont directement, où monter et où descendre.
 
-[![CI](https://github.com/Tostenn/Quelbus/actions/workflows/ci.yml/badge.svg)](https://github.com/Tostenn/Quelbus/actions/workflows/ci.yml)
 [![Licence : MIT](https://img.shields.io/badge/licence-MIT-CE5B22.svg)](LICENSE)
 [![Données : ODbL](https://img.shields.io/badge/donn%C3%A9es-OpenStreetMap%20ODbL-1A1613.svg)](https://www.openstreetmap.org/copyright)
 [![PR bienvenues](https://img.shields.io/badge/PR-bienvenues-2f7d4a.svg)](CONTRIBUTING.md)
@@ -165,7 +164,7 @@ Chaque nouvelle inscription reçoit un email de confirmation, dont le texte dép
 
 ### Tests
 
-Les tests vident la base à chaque lancement : ils utilisent une **base dédiée**, jamais celle de l'application. En local, créer `back/.env.testing` (copie de `.env` avec `APP_ENV=testing` et `DB_DATABASE=quelbus_test`, ignoré par git). La CI lance son propre PostgreSQL.
+Les tests vident la base à chaque lancement : ils utilisent une **base dédiée**, jamais celle de l'application. En local, créer `back/.env.testing` (copie de `.env` avec `APP_ENV=testing` et `DB_DATABASE=quelbus_test`, ignoré par git). Sur GitHub, `ci.yml` les lance à chaque changement dans `back/`.
 
 ```sh
 cd back && php artisan test && vendor/bin/pint --test

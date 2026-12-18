@@ -50,7 +50,7 @@ npm run typecheck   # TypeScript
 npm test            # tests unitaires (src/lib)
 ```
 
-La CI (`.github/workflows/ci.yml`, job *Mobile*) lance tout cela et vérifie que l'app compile pour Android.
+À lancer avant de pousser. Le workflow de publication refait le typecheck et les tests avant de compiler l'APK.
 
 ## Tester sur un téléphone, sans Android Studio
 

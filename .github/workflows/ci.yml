@@ -1,0 +1,53 @@
+name: Tests du back
+
+# Style et tests de l'API Laravel, seulement quand back/ change.
+# Le site est construit par deploy-front.yml, l'app est testée par mobile-release.yml.
+on:
+  push:
+    branches: [main]
+    paths: ['back/**', '.github/workflows/ci.yml']
+  pull_request:
+    paths: ['back/**', '.github/workflows/ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  back:
+    name: Back (Laravel)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: back
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: quelbus_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: quelbus_test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql
+          coverage: none
+      - name: Installer les dépendances
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Préparer l'environnement
+        run: cp .env.example .env && php artisan key:generate
+      - name: Style (Pint)
+        run: vendor/bin/pint --test
+      - name: Tests
+        run: php artisan test
