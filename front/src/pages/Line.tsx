@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowsLeftRight, Crosshair, MapTrifold, NavigationArrow } from '@phosphor-icons/react'
 import ArrivalDialog from '../components/ArrivalDialog'
 import FareInfo from '../components/FareInfo'
@@ -37,7 +37,15 @@ export default function Line() {
   const partial = direction?.is_partial ?? false
 
   // Bus en direct sur ce sens, et partage de position par l'usager à bord
-  const [sharing, setSharing] = useState(false)
+  // Démarre tout de suite si l'usager vient de dire « je suis dans ce bus » (voir OnBoardOffer)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const asked = (location.state as { share?: boolean } | null)?.share === true
+  const [sharing, setSharing] = useState(asked)
+  // Demande consommée : recharger la page ou y revenir ne relance pas le partage
+  useEffect(() => {
+    if (asked) navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null })
+  }, [asked, navigate, location.pathname, location.search])
   const live = useLiveBuses(slug, line?.id, stops.length > 1)
   const buses = useMemo(() => live.filter((b) => b.direction_id === direction?.id), [live, direction?.id])
   const busPins = useMemo(

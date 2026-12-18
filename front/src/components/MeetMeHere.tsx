@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, Check, LinkSimple, MapPin, SpinnerGap, UsersThree, WhatsappLogo } from '@phosphor-icons/react'
+import OnBoardOffer from './OnBoardOffer'
 import PlaceInput from './PlaceInput'
 import { fetchNearestStop, type Place } from '../lib/api'
 import { isInServedCity, rendezvousUrl } from '../lib/search'
@@ -20,6 +21,8 @@ export default function MeetMeHere({ onActiveChange }: { onActiveChange?: (activ
   const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null)
   const [place, setPlace] = useState<Place | null>(null)
   const [copied, setCopied] = useState(false)
+  // Position du téléphone (pas un lieu choisi à la main) : l'usager est peut-être à bord d'un bus
+  const [located, setLocated] = useState(false)
 
   function fail(reason: keyof typeof PROBLEMS) {
     setProblem(reason)
@@ -30,6 +33,7 @@ export default function MeetMeHere({ onActiveChange }: { onActiveChange?: (activ
     setStep('idle')
     setPlace(null)
     setProblem(null)
+    setLocated(false)
     onActiveChange?.(false)
   }
 
@@ -43,6 +47,7 @@ export default function MeetMeHere({ onActiveChange }: { onActiveChange?: (activ
         if (!isInServedCity(here)) return fail('outside')
         // L'arrêt le plus proche sert de repère ; sans lui, le lien marche quand même
         const stop = await fetchNearestStop(here.lat, here.lng).catch(() => null)
+        setLocated(true)
         setPlace(stop ? { ...here, name: `près de l’arrêt ${stop.name}` } : here)
         setStep('ready')
       },
@@ -53,6 +58,7 @@ export default function MeetMeHere({ onActiveChange }: { onActiveChange?: (activ
 
   function choose(chosen: Place | null) {
     if (!chosen) return
+    setLocated(false)
     setPlace(chosen)
     setStep('ready')
   }
@@ -94,7 +100,8 @@ export default function MeetMeHere({ onActiveChange }: { onActiveChange?: (activ
             <span aria-live="polite">{copied ? 'Lien copié' : 'Copier le lien'}</span>
           </button>
         </div>
-        <p className="meet-note">Votre position est envoyée une seule fois. Elle n’est pas suivie.</p>
+        <p className="meet-note">Ce lien contient votre position actuelle. Il ne vous suit pas.</p>
+        {located && <OnBoardOffer lat={place.lat} lng={place.lng} />}
         <button type="button" className="meet-back" onClick={cancel}>
           <ArrowLeft aria-hidden="true" /> Revenir à la recherche
         </button>

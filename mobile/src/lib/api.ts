@@ -136,6 +136,28 @@ export async function fetchStop(slug: string, signal?: AbortSignal): Promise<Sto
   return (await getJson<{ data: StopDetail }>(`/stops/${encodeURIComponent(slug)}`, undefined, signal)).data
 }
 
+export type LineRef = StopDetail['lines'][number]['line']
+
+/** Arrêts voisins regardés en plus du plus proche : les quais d'un même lieu sont souvent séparés */
+const NEAR_STOPS = 3
+const NEAR_WALK_M = 250
+
+/** Lignes qui passent autour d'une position (bus SOTRA d'abord), pour dire dans laquelle on est. */
+export async function fetchLinesNear(lat: number, lng: number, signal?: AbortSignal): Promise<LineRef[]> {
+  const nearest = await fetchNearestStop(lat, lng, signal)
+  if (!nearest) return []
+  const stop = await fetchStop(nearest.slug, signal)
+  const others = await Promise.all(
+    stop.nearby
+      .filter((s) => s.walk <= NEAR_WALK_M)
+      .slice(0, NEAR_STOPS)
+      .map((s) => fetchStop(s.slug, signal).catch(() => null)),
+  )
+  const lines = new Map<number, LineRef>()
+  for (const s of [stop, ...others]) s?.lines.forEach(({ line }) => lines.set(line.id, line))
+  return [...lines.values()].sort((a, b) => Number(b.type === 'sotra') - Number(a.type === 'sotra'))
+}
+
 export async function fetchArrivals(
   position: { lat: number; lng: number },
   directionId?: number,

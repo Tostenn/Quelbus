@@ -8,12 +8,14 @@ import LineMap from '@/components/LineMap'
 import { FareInfo, ServiceLine } from '@/components/ServiceInfo'
 import { Pin } from '@/components/Stops'
 import { colors, rideColors } from '@/components/theme'
+import TripShare from '@/components/TripShare'
 import { Card, ErrorView, FieldLabel, Loading, Muted, SectionTitle, ui } from '@/components/ui'
 import { fetchLine } from '@/lib/api'
 import { DAY_LABELS, hourLabel } from '@/lib/fares'
 import { ApiError } from '@/lib/http'
 import { useLocation } from '@/lib/location'
 import { lineTitle, plural, TYPE_LABELS } from '@/lib/search'
+import { useTrip } from '@/lib/trips'
 
 const toNumber = (value: string | undefined) => (value && /^\d+$/.test(value) ? Number(value) : undefined)
 
@@ -21,7 +23,8 @@ export default function LineScreen() {
   const params = useLocalSearchParams<{ slug: string; sens?: string; montee?: string; descente?: string }>()
   const boardId = toNumber(params.montee)
   const alightId = toNumber(params.descente)
-  const [directionId, setDirectionId] = useState(toNumber(params.sens))
+  const [chosenId, setDirectionId] = useState(toNumber(params.sens))
+  const trip = useTrip()
   const { position } = useLocation({ auto: true })
 
   const line = useQuery({
@@ -41,6 +44,8 @@ export default function LineScreen() {
   }
 
   const data = line.data
+  // Sens déduit du partage en cours, tant que l'usager n'en choisit pas un autre
+  const directionId = chosenId ?? (trip.line?.id === data.id ? (trip.directionId ?? undefined) : undefined)
   const direction = data.directions.find((d) => d.id === directionId) ?? data.directions[0]
   // Les arrêts mis en avant n'ont de sens que dans le sens d'où vient la recherche
   const fromSearch = direction && direction.id === toNumber(params.sens)
@@ -87,6 +92,14 @@ export default function LineScreen() {
               boardId={board}
               alightId={alight}
               user={position}
+            />
+          )}
+
+          {direction.stops.length > 1 && (
+            <TripShare
+              line={{ id: data.id, slug: data.slug, title: lineTitle(data) }}
+              // Sens imposé seulement si l'usager vient d'une recherche ; sinon le serveur le déduit
+              directionId={board && alight ? direction.id : undefined}
             />
           )}
 

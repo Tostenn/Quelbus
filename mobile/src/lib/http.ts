@@ -12,9 +12,20 @@ export class ApiError extends Error {
 
 const TIMEOUT_MS = 15000
 
-/** GET JSON sur l'API, avec délai maximal et messages d'erreur en français. */
-export async function getJson<T>(path: string, params?: URLSearchParams, signal?: AbortSignal): Promise<T> {
-  const url = `${API_URL}/api${path}${params?.toString() ? `?${params}` : ''}`
+/** GET JSON sur l'API. */
+export function getJson<T>(path: string, params?: URLSearchParams, signal?: AbortSignal): Promise<T> {
+  return request<T>(`${path}${params?.toString() ? `?${params}` : ''}`, {}, signal)
+}
+
+/** POST JSON sur l'API. */
+export function postJson<T>(path: string, body: object, headers?: Record<string, string>): Promise<T> {
+  return request<T>(path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) })
+}
+
+type Init = { method?: string; headers?: Record<string, string>; body?: string }
+
+/** Requête avec délai maximal et messages d'erreur en français. */
+async function request<T>(path: string, init: Init, signal?: AbortSignal): Promise<T> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
   const abort = () => controller.abort()
@@ -22,7 +33,11 @@ export async function getJson<T>(path: string, params?: URLSearchParams, signal?
 
   let response: Response
   try {
-    response = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller.signal })
+    response = await fetch(`${API_URL}/api${path}`, {
+      ...init,
+      headers: { Accept: 'application/json', ...init.headers },
+      signal: controller.signal,
+    })
   } catch {
     if (signal?.aborted) throw new ApiError('Requête annulée.')
     throw new ApiError('Impossible de joindre QuelBus. Vérifiez votre connexion et réessayez.')

@@ -33,7 +33,7 @@ export default function MobileApp() {
       <div className="container narrow prose">
         <h1 className="page-title">QuelBus sur votre téléphone</h1>
         <p className="lead">
-          Trouver votre bus, consulter les lignes et voir les arrêts près de vous&nbsp;: l’application Android est
+          Trouver votre bus, voir ceux qui passent près de vous et montrer le vôtre en direct&nbsp;: l’application Android est
           gratuite. Elle n’est pas encore sur le Play Store, vous pouvez l’installer directement d’ici.
         </p>
 

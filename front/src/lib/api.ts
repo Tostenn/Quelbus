@@ -194,6 +194,33 @@ export type StopDetail = StopSummary & {
   nearby: { id: number; name: string; slug: string; walk: number }[]
 }
 
+export type LineRef = StopDetail['lines'][number]['line']
+
+/** Arrêts voisins regardés en plus du plus proche : les quais d'un même lieu sont souvent séparés */
+const NEAR_STOPS = 3
+const NEAR_WALK_M = 250
+
+/** Lignes qui passent autour d'une position (bus SOTRA d'abord), pour dire dans laquelle on est. */
+export async function fetchLinesNear(lat: number, lng: number, signal?: AbortSignal): Promise<LineRef[]> {
+  const fetchStop = async (slug: string): Promise<StopDetail> => {
+    const response = await fetch(`${API_URL}/api/stops/${encodeURIComponent(slug)}`, { headers: { Accept: 'application/json' }, signal })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    return (await response.json()).data
+  }
+  const nearest = await fetchNearestStop(lat, lng, signal)
+  if (!nearest) return []
+  const stop = await fetchStop(nearest.slug)
+  const others = await Promise.allSettled(
+    stop.nearby
+      .filter((s) => s.walk <= NEAR_WALK_M)
+      .slice(0, NEAR_STOPS)
+      .map((s) => fetchStop(s.slug)),
+  )
+  const stops = [stop, ...others.flatMap((o) => (o.status === 'fulfilled' ? [o.value] : []))]
+  const lines = new Map(stops.flatMap((s) => s.lines.map(({ line }) => [line.id, line] as const)))
+  return [...lines.values()].sort((a, b) => Number(b.type === 'sotra') - Number(a.type === 'sotra'))
+}
+
 export const REPORT_KINDS = {
   arret_manquant: 'Arrêt manquant',
   arret_mal_place: 'Arrêt mal placé ou mal nommé',

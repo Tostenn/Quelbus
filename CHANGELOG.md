@@ -24,6 +24,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- Après « Rejoins-moi ici », QuelBus demande « Vous êtes dans un bus ? » : l'usager choisit sa ligne (celles qui passent autour de lui d'abord) et sa position continue d'être partagée en direct, jusqu'à ce qu'il arrête.
+- App mobile : « Je suis dans ce bus » montre le bus en direct depuis la fiche d'une ligne ou l'accueil. Sur Android, le partage continue écran éteint, avec une notification, et se coupe seul après 3 heures.
+- App mobile : à la première ouverture, un écran explique à quoi sert la position et propose de la partager.
 - Page `/application` : téléchargement de l’application Android (APK) avec les étapes d’installation, en attendant le Play Store. Le fichier est joint aux releases GitHub ; `npm run apk` (dans `mobile/`) le compile et le signe sur un PC.
 - Sitemap mis à jour chaque heure par le planificateur Laravel (`sitemap:generate`), dans le fichier servi (`SITEMAP_PATH`), réécrit seulement s'il change. Le déploiement du front le régénère aussi.
 - Index des recherches : chaque recherche est enregistrée en file d'attente et rattachée à un arrêt de départ et un arrêt d'arrivée (position GPS comprise), avec les lignes proposées. Aucune IP ni position exacte n'est gardée.

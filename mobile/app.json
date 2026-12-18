@@ -49,7 +49,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "QuelBus utilise votre position pour trouver les arrêts et les bus près de vous."
+          "locationWhenInUsePermission": "QuelBus utilise votre position pour trouver les arrêts et les bus près de vous, et montrer votre bus en direct si vous le demandez.",
+          "isAndroidForegroundServiceEnabled": true,
+          "androidForegroundServiceIcon": "./assets/notification-icon.png"
         }
       ],
       "@maplibre/maplibre-react-native"

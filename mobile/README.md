@@ -10,12 +10,23 @@ Elle utilise la même API que le site : `https://api.quelbus.ci`.
 | **Trajet** | Départ (ou « Ma position »), destination, types de transport, ville | — |
 | Choisir un lieu | Autocomplétion, lieux récents, position GPS | `GET /api/suggest` |
 | Vos bus | Lignes directes et trajets avec changement | `GET /api/search` |
+| Bienvenue | Première ouverture : à quoi sert la position, puis demande d'autorisation | — |
+| Dans quel bus êtes-vous ? | Choix de la ligne (celles autour de soi d'abord), puis partage du bus en direct | `GET /api/nearest-stop`, `GET /api/stops/{slug}`, `POST /api/trips` |
 | Ligne | Carte du tracé (montée/descente en avant), sens, horaires, arrêts | `GET /api/lines/{slug}` |
 | Arrêt | Lignes qui y passent, arrêts à côté | `GET /api/stops/{slug}` |
 | **Près de moi** | Prochains passages estimés aux arrêts proches | `GET /api/arrivals`, `GET /api/nearest-stop` |
 | **Lignes** | Toutes les lignes d'une ville, avec filtre | `GET /api/lines` |
 
 La carte est native (MapLibre) avec le fond libre [OpenFreeMap](https://openfreemap.org) (données OpenStreetMap, sans clé d'API).
+
+## Partage du bus en direct
+
+`src/lib/trips.ts` envoie la position par lots (`POST /api/trips/{id}/positions`) tant que l'usager est dans le bus.
+
+- **Android** : service de premier plan avec notification, lancé par l'usager. Le partage continue écran éteint, **sans**
+  l'autorisation de position « toujours » (`ACCESS_BACKGROUND_LOCATION` reste bloquée). La Play Console demandera
+  de justifier ce service (`FOREGROUND_SERVICE_LOCATION`).
+- **iPhone** : le partage marche tant que l'app est à l'écran.
 
 ## Organisation
 
@@ -57,6 +68,8 @@ En attendant le Play Store, la page [quelbus.ci/application](https://quelbus.ci/
 
 1. Prérequis : JDK 17 (`JAVA_HOME`), SDK Android (`ANDROID_HOME` ; versions dans
    `node_modules/react-native/gradle/libs.versions.toml`) et la clé de signature dans `~/.quelbus`.
+   Sous Windows, remplacer aussi `cmake/3.22.1/bin/ninja.exe` du SDK par [ninja](https://github.com/ninja-build/ninja/releases)
+   1.12 ou plus récent : celui du SDK échoue sur les chemins longs (« ninja: error: mkdir »).
 2. Nouvelle version : augmenter `expo.version` **et** `expo.android.versionCode` dans `app.json`.
 3. `npm ci` puis `npm run apk` : le fichier signé est `mobile/dist/quelbus.apk`.
 4. GitHub > Releases > *Draft a new release* : tag `mobile-v0.1.0`, joindre le fichier **sous le nom `quelbus.apk`**,

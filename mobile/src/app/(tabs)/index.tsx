@@ -3,12 +3,14 @@ import { router } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import Chip from '@/components/Chip'
 import { colors, radius } from '@/components/theme'
+import { TripStatus } from '@/components/TripShare'
 import { Button, Card, FieldLabel, Muted, ui } from '@/components/ui'
 import type { LineType, Place } from '@/lib/api'
 import { CITIES, cityAt } from '@/lib/cities'
 import { locationMessage, useLocation } from '@/lib/location'
 import { MY_POSITION, TYPE_FILTERS } from '@/lib/search'
 import { choosePlace, setState, swapPlaces, useAppState, useCity } from '@/lib/store'
+import { isSharing, useTrip } from '@/lib/trips'
 
 function PlaceField({
   field,
@@ -43,6 +45,7 @@ export default function TripScreen() {
   const types = useAppState((s) => s.types)
   const city = useCity()
   const { status, request } = useLocation()
+  const sharing = isSharing(useTrip())
 
   const locate = async () => {
     const position = await request()
@@ -61,6 +64,7 @@ export default function TripScreen() {
 
   return (
     <ScrollView style={ui.screen} contentContainerStyle={ui.content} keyboardShouldPersistTaps="handled">
+      <TripStatus showLine />
       <Text style={ui.title}>Quel bus prendre ?</Text>
       <Muted>Indiquez d’où vous partez et où vous allez : QuelBus trouve les lignes qui y vont.</Muted>
 
@@ -119,6 +123,14 @@ export default function TripScreen() {
         />
       </View>
       {(!from || !to) && <Muted style={styles.hint}>Choisissez un départ et une destination.</Muted>}
+
+      {!sharing && (
+        <Card style={{ marginTop: 8 }}>
+          <Text style={ui.strong}>Vous êtes déjà dans un bus ?</Text>
+          <Muted>Montrez-le en direct aux voyageurs qui l’attendent. C’est anonyme.</Muted>
+          <Button label="Je suis dans un bus" icon="radio" variant="ghost" onPress={() => router.push('/dans-le-bus')} />
+        </Card>
+      )}
     </ScrollView>
   )
 }
