@@ -49,9 +49,14 @@ export default function Timeline() {
           </p>
 
           <h2 className="section-title">Prochains arrêts</h2>
-          <ul className="next-list timeline-next">
-            {UPCOMING.map((item) => (
-              <li key={item}>{item}</li>
+          <ul className="timeline-next">
+            {UPCOMING.map(({ icon: Icon, title }) => (
+              <li key={title}>
+                <span className="timeline-icon" aria-hidden="true">
+                  <Icon size={22} />
+                </span>
+                {title}
+              </li>
             ))}
           </ul>
           <p className="timeline-link">
@@ -65,7 +70,9 @@ export default function Timeline() {
           <ol className="route timeline">
             {steps.map((step, i) => (
               <li key={step.title} className={`route-item${i === 0 ? ' is-end' : ''}`}>
-                <span className="route-stop" aria-hidden="true" />
+                <span className="timeline-icon" aria-hidden="true">
+                  <step.icon size={22} weight={i === 0 ? 'fill' : 'regular'} />
+                </span>
                 <div>
                   <time dateTime={step.date}>{dateLabel(step.date)}</time>
                   <h3>{step.title}</h3>

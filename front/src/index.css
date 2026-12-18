@@ -2486,7 +2486,38 @@ dialog.report-sheet::backdrop {
 }
 
 .timeline .route-item {
+  gap: 16px;
   padding-bottom: 34px;
+}
+
+/* La ligne passe au centre des icônes */
+.timeline .route-item::before {
+  left: 20px;
+  top: 44px;
+}
+
+/* Arrêt du parcours : même rond que la ligne, avec l'icône de l'étape */
+.timeline-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.is-end .timeline-icon {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.timeline-next .timeline-icon {
+  border: 2px dashed var(--faint);
+  color: var(--muted);
 }
 
 .timeline time {
@@ -2511,7 +2542,19 @@ dialog.report-sheet::backdrop {
 }
 
 .timeline-next {
-  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-next li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .more-link {
