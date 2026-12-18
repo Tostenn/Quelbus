@@ -125,6 +125,9 @@ export default function Layout() {
                   <Link to="/a-propos">À propos</Link>
                 </li>
                 <li>
+                  <Link to="/parcours">Le parcours</Link>
+                </li>
+                <li>
                   <Link to="/contact?profil=contributeur">Contribuer</Link>
                 </li>
                 <li>

@@ -840,17 +840,6 @@ main {
   max-width: 36ch;
 }
 
-.scope {
-  margin-top: 24px;
-  display: grid;
-  gap: 28px;
-  padding-top: 32px;
-  border-top: 1px solid var(--border);
-}
-
-.scope h3 {
-  margin-bottom: 14px;
-}
 
 .section-dark {
   background: var(--ink);
@@ -2461,18 +2450,21 @@ dialog.report-sheet::backdrop {
 }
 
 /* Colonne étroite : la ligne reste verticale, même sur grand écran */
-.prose .app-steps {
+.route.app-steps,
+.route.timeline {
   grid-template-columns: none;
   margin-top: 18px;
 }
 
-.app-steps .route-item {
+.app-steps .route-item,
+.timeline .route-item {
   flex-direction: row;
   gap: 20px;
   padding: 0 0 24px;
 }
 
-.app-steps .route-item::before {
+.app-steps .route-item::before,
+.timeline .route-item::before {
   left: 9px;
   right: auto;
   top: 20px;
@@ -2481,9 +2473,100 @@ dialog.report-sheet::backdrop {
   height: auto;
 }
 
-.app-steps .route-item p {
+.app-steps .route-item p,
+.timeline .route-item p {
   margin-top: 0;
   max-width: none;
+}
+
+/* ---------- Parcours du projet ---------- */
+
+.route.timeline {
+  margin-top: 20px;
+}
+
+.timeline .route-item {
+  padding-bottom: 34px;
+}
+
+.timeline time {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--accent-ink);
+}
+
+.timeline h3 {
+  margin: 4px 0 6px;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.timeline .route-item .timeline-link,
+.timeline-link {
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+.timeline-next {
+  margin-top: 14px;
+}
+
+.more-link {
+  margin-top: 28px;
+  font-weight: 700;
+}
+
+/* ---------- Présentation de l'application ---------- */
+
+.section-app {
+  background: var(--surface-soft);
+}
+
+.app-promo {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+
+.app-promo img {
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+}
+
+.app-promo h2 {
+  margin-bottom: 8px;
+}
+
+.app-promo .check-list {
+  margin-top: 18px;
+}
+
+.app-promo-action {
+  display: grid;
+  gap: 10px;
+}
+
+.cta-actions {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 980px) {
+  .app-promo {
+    grid-template-columns: auto 1fr auto;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .app-promo img {
+    width: 132px;
+    height: 132px;
+    border-radius: 32px;
+  }
 }
 
 /* ---------- Suivi, indicateurs, admin ---------- */
@@ -3693,9 +3776,6 @@ dialog.arrival h2 {
     gap: 32px;
   }
 
-  .scope {
-    grid-template-columns: 1fr 1fr;
-  }
 
   .form-row {
     grid-template-columns: 1fr 1fr;
@@ -3785,7 +3865,7 @@ dialog.arrival h2 {
   }
 
   .route {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 
   /* En large, la ligne devient horizontale. */

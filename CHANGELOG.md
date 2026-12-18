@@ -26,6 +26,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- Page `/parcours` : les grandes étapes du projet et leurs dates, puis ce qui arrive. Elle remplace le bloc « Ce que fait QuelBus » de l'accueil. Étapes à compléter dans `front/src/lib/milestones.ts`.
+- Accueil et page parcours : présentation de l'application Android, avec un accès à l'installation.
 - App mobile : onglet « En direct », avec les bus en ce moment sur une carte plein écran. La fiche d'une ligne a aussi sa carte en plein écran, avec un panneau à glisser et les bus en direct.
 - Après « Rejoins-moi ici », QuelBus demande « Vous êtes dans un bus ? » : l'usager choisit sa ligne (celles qui passent autour de lui d'abord) et sa position continue d'être partagée en direct, jusqu'à ce qu'il arrête.
 - App mobile : « Je suis dans ce bus » montre le bus en direct depuis la fiche d'une ligne ou l'accueil. Sur Android, le partage continue écran éteint, avec une notification, et se coupe seul après 3 heures.

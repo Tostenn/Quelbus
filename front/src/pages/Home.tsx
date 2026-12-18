@@ -1,11 +1,12 @@
 import { Link } from 'react-router'
+import AppPromo from '../components/AppPromo'
 import Creator from '../components/Creator'
 import LiveTeaser from '../components/LiveTeaser'
 import SearchForm from '../components/SearchForm'
 import MeetMeHere from '../components/MeetMeHere'
 import PresentationVideo from '../components/PresentationVideo'
 import StatsBand from '../components/StatsBand'
-import { ArrowRight, GithubLogo } from '@phosphor-icons/react'
+import { AndroidLogo, ArrowRight, GithubLogo } from '@phosphor-icons/react'
 import { REPO_URL } from '../lib/config'
 import { useState } from 'react'
 import { usePageMeta } from '../lib/usePageMeta'
@@ -121,34 +122,16 @@ export default function Home() {
             ))}
           </ol>
 
-          <div className="scope">
-            <div>
-              <h3>Ce que fait QuelBus</h3>
-              <ul className="check-list">
-                <li>Les lignes directes&nbsp;: SOTRA, gbakas, wôrô-wôrôs</li>
-                <li>Sinon, où changer de bus pour finir le trajet</li>
-                <li>Où monter, où descendre, et combien marcher</li>
-                <li>Le prix du trajet et la carte étudiant</li>
-                <li>Le premier et le dernier départ de chaque ligne</li>
-                <li>Les bus en direct, grâce aux voyageurs</li>
-                <li>Abidjan, Bouaké, Korhogo, San-Pédro et Yamoussoukro</li>
-                <li>Un lien à envoyer pour qu’on vous rejoigne</li>
-                <li>
-                  <Link to="/application">L’application Android</Link>, à installer depuis ce site
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h3>Prochainement</h3>
-              <ul className="next-list">
-                <li>Dans combien de minutes arrive votre bus</li>
-                <li>L’application sur le Play Store et sur iPhone</li>
-                <li>Les bateaux-bus et le métro</li>
-              </ul>
-            </div>
-          </div>
+          <p className="more-link">
+            <Link className="icon-link" to="/parcours">
+              Tout ce que fait QuelBus, et quand c’est arrivé
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </p>
         </div>
       </section>
+
+      <AppPromo />
 
       <section className="section section-dark" id="open-source">
         <div className="container">
@@ -189,16 +172,21 @@ export default function Home() {
       <section className="section section-cta">
         <div className="container cta-box">
           <div>
-            <h2>Être prévenu des nouveautés</h2>
+            <h2>Prenez QuelBus avec vous</h2>
             <p className="lead">
-              Arrivée des bus en minutes, application iPhone, nouvelles villes&nbsp;: un email quand c’est en ligne, jamais
-              pour autre chose.
+              Installez l’application Android, ou laissez votre email pour savoir quand arrivent la version iPhone et les
+              nouvelles villes. Jamais pour autre chose.
             </p>
           </div>
-          <Link className="btn btn-primary btn-lg" to="/contact">
-            M’inscrire
-            <ArrowRight />
-          </Link>
+          <div className="cta-actions">
+            <Link className="btn btn-primary btn-lg" to="/application">
+              <AndroidLogo size={24} weight="fill" aria-hidden="true" />
+              Installer l’application
+            </Link>
+            <Link className="btn btn-ghost btn-lg" to="/contact">
+              Être prévenu par email
+            </Link>
+          </div>
         </div>
       </section>
     </>

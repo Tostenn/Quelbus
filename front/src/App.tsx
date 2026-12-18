@@ -7,6 +7,7 @@ import Lines from './pages/Lines'
 import Live from './pages/Live'
 import Line from './pages/Line'
 import Stop from './pages/Stop'
+import Timeline from './pages/Timeline'
 import Trip from './pages/Trip'
 import Journey from './pages/Journey'
 import About from './pages/About'
@@ -31,6 +32,7 @@ function App() {
         <Route path="trajet" element={<Trip />} />
         <Route path="trajets/:slug" element={<Journey />} />
         <Route path="application" element={<MobileApp />} />
+        <Route path="parcours" element={<Timeline />} />
         <Route path="a-propos" element={<About />} />
         <Route path="contact" element={<Contact />} />
         <Route path="connexion" element={<Login />} />
