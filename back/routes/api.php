@@ -57,6 +57,7 @@ Route::middleware('auth:sanctum')->prefix('admin')->name('admin.')->group(functi
 
 Route::middleware('throttle:120,1')->group(function () {
     Route::get('/stats', [StatsController::class, 'show'])->name('stats');
+    Route::get('/stats/milestones', [StatsController::class, 'milestones'])->name('stats.milestones');
     Route::get('/search', [SearchController::class, 'search'])->name('search');
     Route::get('/suggest', [SearchController::class, 'suggest'])->name('suggest');
     Route::get('/nearest-stop', [SearchController::class, 'nearestStop'])->name('nearest-stop');

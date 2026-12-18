@@ -2,7 +2,7 @@ export type Milestone = {
   /** AAAA-MM-JJ, ou AAAA-MM si le jour exact n'est pas connu */
   date: string
   title: string
-  text: string
+  text?: string
   /** Page du site (« /… ») ou adresse externe */
   link?: { label: string; href: string }
 }
@@ -86,6 +86,29 @@ export const MILESTONES: Milestone[] = [
     link: { label: 'Le code sur GitHub', href: 'https://github.com/Tostenn/Quelbus' },
   },
 ]
+
+/** Cap franchi par le site, calculé par l'API depuis les compteurs par jour (GET /api/stats/milestones). */
+export type StatsMilestone = { date: string; counter: 'visits' | 'searches'; value: number }
+
+const COUNTER_LABELS = { visits: 'visites', searches: 'trajets recherchés' }
+
+/** Étapes écrites à la main et caps franchis, mêlés du plus récent au plus ancien. */
+export function buildTimeline(stats: StatsMilestone[]): Milestone[] {
+  // Une étape sans jour précis garde sa place : elle prend la date de l'étape datée qui la suit dans la liste
+  const days: string[] = []
+  for (let i = MILESTONES.length - 1; i >= 0; i--) {
+    const { date } = MILESTONES[i]
+    days[i] = date.length === 10 ? date : (days[i + 1] ?? `${date}-01`)
+  }
+  const caps = stats.map(({ date, counter, value }) => ({
+    day: date,
+    step: { date, title: `Cap des ${value.toLocaleString('fr-FR')} ${COUNTER_LABELS[counter]} franchi` },
+  }))
+  // Tri stable : le même jour, le cap passe avant les étapes écrites
+  return [...caps, ...MILESTONES.map((step, i) => ({ day: days[i], step }))]
+    .sort((a, b) => b.day.localeCompare(a.day))
+    .map(({ step }) => step)
+}
 
 export const UPCOMING = [
   'Dans combien de minutes arrive votre bus',

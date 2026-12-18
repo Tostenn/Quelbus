@@ -1,7 +1,8 @@
 import { ArrowRight, ArrowSquareOut } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import AppPromo from '../components/AppPromo'
-import { MILESTONES, UPCOMING, type Milestone } from '../lib/milestones'
+import { buildTimeline, UPCOMING, type Milestone, type StatsMilestone } from '../lib/milestones'
+import { useApi } from '../lib/useApi'
 import { usePageMeta } from '../lib/usePageMeta'
 
 /** « 31 octobre 2026 », ou « Novembre 2026 » quand le jour n'est pas connu. */
@@ -33,6 +34,10 @@ export default function Timeline() {
     'De la première page en septembre 2026 à l’application Android : les grandes étapes de QuelBus, leurs dates, et ce qui arrive ensuite.',
   )
 
+  // Sans réponse de l'API, la page montre les étapes écrites à la main
+  const { data: stats } = useApi<StatsMilestone[]>('/stats/milestones')
+  const steps = buildTimeline(stats ?? [])
+
   return (
     <>
       <section className="section page-section">
@@ -58,13 +63,13 @@ export default function Timeline() {
 
           <h2 className="section-title">Le chemin parcouru</h2>
           <ol className="route timeline">
-            {MILESTONES.map((step, i) => (
+            {steps.map((step, i) => (
               <li key={step.title} className={`route-item${i === 0 ? ' is-end' : ''}`}>
                 <span className="route-stop" aria-hidden="true" />
                 <div>
                   <time dateTime={step.date}>{dateLabel(step.date)}</time>
                   <h3>{step.title}</h3>
-                  <p>{step.text}</p>
+                  {step.text && <p>{step.text}</p>}
                   {step.link && (
                     <p className="timeline-link">
                       <MilestoneLink link={step.link} />
