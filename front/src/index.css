@@ -5071,3 +5071,103 @@ button.line-row {
     transition: none;
   }
 }
+
+/* Bonnet de Noël (components/SantaHat), affiché pendant les fêtes :
+   sur le « Q » du titre d'accueil et sur le cercle de départ du logo. */
+.santa-hat {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.santa-hat-cap {
+  fill: #d42a2a;
+}
+
+.santa-hat-shade {
+  fill: #a81d22;
+}
+
+.santa-hat-fur,
+.santa-hat-pompom {
+  fill: #fffdf8;
+}
+
+/* Léger balancement, pivot au milieu de la bordure blanche */
+.santa-hat-sway {
+  transform-box: view-box;
+  transform-origin: 48px 70px;
+  animation: santa-hat-sway 3.2s ease-in-out infinite;
+}
+
+.santa-hat-pompom {
+  transform-box: view-box;
+  transform-origin: 70px 30px;
+  animation: santa-hat-pompom 3.2s ease-in-out infinite;
+}
+
+@keyframes santa-hat-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes santa-hat-pompom {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+.hat-letter {
+  position: relative;
+  display: inline-block;
+}
+
+.hat-letter-hat {
+  position: absolute;
+  left: -0.2em;
+  top: -0.36em;
+  width: 0.78em;
+  height: auto;
+  transform: rotate(-16deg);
+}
+
+.logo-hat .santa-hat-fur {
+  stroke: var(--bg);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+
+.site-footer .logo-hat .santa-hat-fur {
+  stroke: var(--ink);
+}
+
+.logo-animated .logo-hat {
+  animation: logo-hat-in 0.5s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes logo-hat-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-hat-sway,
+  .santa-hat-pompom,
+  .logo-animated .logo-hat {
+    animation: none !important;
+  }
+}
