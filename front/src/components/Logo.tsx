@@ -1,3 +1,6 @@
+import SantaHat from './SantaHat'
+import { isFestiveSeason } from '../lib/festive'
+
 type Props = { animated?: boolean }
 
 // Même géométrie que Maquette/logo/quelbus-symbole.svg : départ creux, ligne, arrivée orange.
@@ -11,6 +14,10 @@ export default function Logo({ animated = false }: Props) {
         <rect className="logo-line" x="76" y="28" width="68" height="24" />
         {animated && <rect className="logo-bus" x="84" y="22" width="28" height="36" rx="8" />}
         <circle className="logo-to" cx="178" cy="40" r="38" />
+        {isFestiveSeason() && (
+          // Bonnet de Noël posé sur le cercle de départ
+          <SantaHat className="logo-hat" x="-20" y="-62" width="108" height="91" />
+        )}
       </svg>
       <span className="logo-word">quelbus</span>
     </span>

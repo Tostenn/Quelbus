@@ -6,6 +6,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Ajouté
+
+- Pendant les fêtes (1er décembre au 6 janvier), un bonnet de Noël se balance sur le « Q » de « Quel bus prendre ? » et coiffe le premier cercle du logo.
+
 ### Retiré
 
 - Dons par Paystack mis de côté pour le moment : page `/soutenir`, page de remerciement, encart de l'accueil, onglet « Dons » du tableau de bord, routes `/api/donations` et webhook Paystack, réglages `PAYSTACK_*` et `VITE_DONATIONS`. La table `donations` reste en base, intacte.
