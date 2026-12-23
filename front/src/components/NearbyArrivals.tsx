@@ -70,7 +70,7 @@ export default function NearbyArrivals({ arrivals, located, locating, denied, no
           {!located ? (
             <div className="nearby-ask">
               <p className="muted">
-                Les bus qui passent à votre arrêt sans être en direct, estimés d’après les trajets déjà partagés.
+                Dans combien de minutes passent les bus à votre arrêt&nbsp;: d’après les bus en direct, ou estimé d’après les trajets déjà partagés.
               </p>
               {denied ? (
                 <p className="field-error">Localisation refusée : autorisez-la dans les réglages du navigateur.</p>
@@ -99,7 +99,7 @@ export default function NearbyArrivals({ arrivals, located, locating, denied, no
                         {arrival.stop.name}
                         {arrival.stop.walk_m > 30 ? ` · ${arrival.stop.walk_m} m` : ''}
                       </span>
-                      <span className="nearby-card-basis">{basisLabel(next[0].days)}</span>
+                      <span className={`nearby-card-basis${next[0].live ? ' is-live' : ''}`}>{basisLabel(next[0])}</span>
                     </Link>
                   </li>
                 ))}

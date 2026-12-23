@@ -21,7 +21,14 @@ export function inLabel(minutes: number): string {
 /** Passages encore à venir (on garde 2 min de retard possible). */
 export const upcoming = (arrival: Arrival, now: number) => arrival.next.filter((n) => minutesUntil(n.at, now) >= -2)
 
-export const basisLabel = (days: number) => (days > 1 ? `relevé ${days} jours` : 'relevé une fois')
+/** D'où vient l'heure annoncée : un bus en direct, ou les passages relevés les autres jours. */
+export function basisLabel(passage: Arrival['next'][number]): string {
+  if (passage.live) {
+    const stops = passage.stops_away ?? 1
+    return `bus en direct${stops > 1 ? `, à ${stops} arrêts` : ', au prochain arrêt'}`
+  }
+  return passage.days > 1 ? `relevé ${passage.days} jours` : 'relevé une fois'
+}
 
 /** Lignes qui passent bientôt, la plus proche dans le temps d'abord. */
 export function sortedUpcoming(arrivals: Arrival[], now: number) {

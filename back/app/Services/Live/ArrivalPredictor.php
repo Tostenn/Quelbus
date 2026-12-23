@@ -16,7 +16,11 @@ use Illuminate\Support\Facades\DB;
  *
  * Pour chaque sens qui passe à l'arrêt, on prend les heures de passage des semaines passées, le même type de jour
  * (semaine, samedi, dimanche), et on regroupe celles qui tombent à quelques minutes d'écart : chaque groupe est
- * un passage habituel. Les sens qui ont un bus en direct en amont de l'arrêt sont laissés au direct.
+ * un passage habituel.
+ *
+ * Quand un bus en direct n'a pas encore passé l'arrêt, son arrivée est calculée d'après sa position : la distance
+ * qui reste, parcourue au rythme habituel de chaque tronçon (temps relevés entre deux arrêts), ou à une vitesse
+ * moyenne de bus en ville pour les tronçons pas encore relevés.
  */
 class ArrivalPredictor
 {
@@ -31,6 +35,18 @@ class ArrivalPredictor
 
     /** Passages annoncés par sens */
     private const PER_DIRECTION = 3;
+
+    /** Bus en direct annoncés par sens */
+    private const LIVE_PER_DIRECTION = 2;
+
+    /** Vitesse d'un bus en ville, arrêts compris (≈ 14 km/h), pour un tronçon sans temps relevé */
+    private const DEFAULT_SPEED_MS = 4.0;
+
+    /** Au-delà, un temps entre deux arrêts est une erreur de relevé (bus garé, voyage oublié) */
+    private const MAX_SEGMENT_SECONDS = 1800;
+
+    /** En deçà de cette distance avant l'arrêt, le bus y est déjà */
+    private const AT_STOP_M = 40;
 
     public function __construct(private RouteSearchService $search) {}
 
@@ -74,11 +90,17 @@ class ArrivalPredictor
 
         $results = [];
         foreach ($stopsByDirection as $id => $row) {
-            if (isset($live[$id])) {
-                continue;
-            }
             $times = ($passages[$id] ?? collect())->where('stop_id', $row->stop_id);
             $next = $this->upcoming($times, $at);
+            if (isset($live[$id])) {
+                // Bus en direct d'abord, puis les passages habituels qui viennent après lui
+                $buses = $this->liveArrivals($id, $row, $live[$id], $at);
+                $after = $buses ? Carbon::parse(end($buses)['at'])->addMinutes(self::SAME_SLOT_MINUTES) : $at;
+                $next = array_slice([
+                    ...$buses,
+                    ...array_filter($next, fn ($n) => Carbon::parse($n['at'])->gt($after)),
+                ], 0, self::PER_DIRECTION);
+            }
             if ($next) {
                 $results[$id] = ['stop_id' => $row->stop_id, 'walk_m' => $nearby[$row->stop_id], 'next' => $next];
             }
@@ -144,6 +166,7 @@ class ArrivalPredictor
                 'at' => $at->copy()->startOfDay()->addSeconds((int) round($median * 60))->toIso8601String(),
                 'in_minutes' => (int) max(0, round($median - $nowMinute)),
                 'days' => count(array_unique(array_column($slot, 'day'))),
+                'live' => false,
             ];
         }, array_slice($slots, 0, self::PER_DIRECTION));
     }
@@ -158,10 +181,10 @@ class ArrivalPredictor
     }
 
     /**
-     * Sens où un bus en direct n'a pas encore passé l'arrêt.
+     * Voyages en direct qui n'ont pas encore passé l'arrêt, par sens.
      *
      * @param  array<int, object>  $stopsByDirection
-     * @return array<int, true>
+     * @return array<int, list<Trip>>
      */
     private function liveUpstream(array $stopsByDirection): array
     {
@@ -170,13 +193,126 @@ class ArrivalPredictor
             ->whereIn('line_direction_id', array_keys($stopsByDirection))
             ->where('status', Trip::ACTIVE)
             ->where('last_point_at', '>=', now()->subSeconds(LiveBuses::FRESH_SECONDS))
-            ->get(['line_direction_id', 'last_sequence']) as $trip) {
+            ->get(['id', 'line_direction_id', 'last_sequence', 'progress_m', 'last_point_at']) as $trip) {
             if ($trip->last_sequence === null || $trip->last_sequence < $stopsByDirection[$trip->line_direction_id]->sequence) {
-                $live[$trip->line_direction_id] = true;
+                $live[$trip->line_direction_id][] = $trip;
             }
         }
 
         return $live;
+    }
+
+    /**
+     * Arrivée à l'arrêt des bus en direct qui ne l'ont pas encore passé, la plus proche d'abord.
+     *
+     * @param  list<Trip>  $trips
+     * @return list<array{at: string, in_minutes: int, days: int, live: true, stops_away: int}>
+     */
+    private function liveArrivals(int $directionId, object $row, array $trips, Carbon $at): array
+    {
+        $direction = LineDirection::query()->find($directionId);
+        if (! $direction) {
+            return [];
+        }
+        $route = RouteLine::forDirection($direction);
+        $index = $row->sequence - 1; // l'avancement des arrêts est compté depuis le premier (0)
+        if (! isset($route->cumulative[$index])) {
+            return [];
+        }
+        $target = $route->cumulative[$index];
+        $segments = $this->segmentSeconds($directionId, $at);
+
+        $etas = [];
+        foreach ($trips as $trip) {
+            if ($trip->progress_m >= $target - self::AT_STOP_M) {
+                continue;
+            }
+            // Le bus a roulé depuis sa dernière position
+            $seconds = $this->travelSeconds($route, (float) $trip->progress_m, $index, $segments)
+                - $trip->last_point_at->diffInSeconds($at, true);
+            $etas[] = ['seconds' => max(0, $seconds), 'stops_away' => max(1, $row->sequence - ($trip->last_sequence ?? 0))];
+        }
+        usort($etas, fn ($a, $b) => $a['seconds'] <=> $b['seconds']);
+
+        $arrivals = [];
+        foreach ($etas as $eta) {
+            // Deux voyageurs dans le même bus : une seule arrivée
+            $last = end($arrivals);
+            if ($last && $eta['seconds'] - $last['_seconds'] < 60) {
+                continue;
+            }
+            $arrivals[] = [
+                'at' => $at->copy()->addSeconds((int) round($eta['seconds']))->toIso8601String(),
+                'in_minutes' => (int) round($eta['seconds'] / 60),
+                'days' => 0,
+                'live' => true,
+                'stops_away' => $eta['stops_away'],
+                '_seconds' => $eta['seconds'],
+            ];
+        }
+
+        return array_map(function (array $arrival) {
+            unset($arrival['_seconds']);
+
+            return $arrival;
+        }, array_slice($arrivals, 0, self::LIVE_PER_DIRECTION));
+    }
+
+    /**
+     * Temps pour aller d'un avancement jusqu'à un arrêt, tronçon par tronçon.
+     *
+     * @param  array<int, float>  $segments  temps habituel du tronçon qui part de chaque arrêt (par numéro d'arrêt)
+     */
+    private function travelSeconds(RouteLine $route, float $progress, int $index, array $segments): float
+    {
+        $target = $route->cumulative[$index];
+        $seconds = 0.0;
+        for ($i = 0; $i < $index; $i++) {
+            $from = $route->cumulative[$i];
+            $to = $route->cumulative[$i + 1];
+            $length = $to - $from;
+            $covered = min($to, $target) - max($from, $progress);
+            if ($length <= 0 || $covered <= 0) {
+                continue;
+            }
+            $segment = $segments[$i + 1] ?? $length / self::DEFAULT_SPEED_MS;
+            $seconds += $segment * $covered / $length;
+        }
+
+        return $seconds;
+    }
+
+    /**
+     * Temps habituel de chaque tronçon d'un sens (médiane des voyages des dernières semaines), par numéro de l'arrêt de départ.
+     *
+     * @return array<int, float>
+     */
+    private function segmentSeconds(int $directionId, Carbon $at): array
+    {
+        $durations = [];
+        StopPassage::query()
+            ->where('line_direction_id', $directionId)
+            ->where('passed_at', '>=', $at->copy()->subDays(self::HISTORY_DAYS)->startOfDay())
+            ->orderBy('trip_id')
+            ->orderBy('sequence')
+            ->get(['trip_id', 'sequence', 'passed_at'])
+            ->groupBy('trip_id')
+            ->each(function (Collection $passages) use (&$durations) {
+                $bySequence = $passages->keyBy('sequence');
+                foreach ($bySequence as $sequence => $passage) {
+                    $next = $bySequence[$sequence + 1] ?? null;
+                    $seconds = $next ? $passage->passed_at->diffInSeconds($next->passed_at, false) : null;
+                    if ($seconds !== null && $seconds > 0 && $seconds <= self::MAX_SEGMENT_SECONDS) {
+                        $durations[$sequence][] = $seconds;
+                    }
+                }
+            });
+
+        return array_map(function (array $values) {
+            sort($values);
+
+            return (float) $values[intdiv(count($values), 2)];
+        }, $durations);
     }
 
     /**

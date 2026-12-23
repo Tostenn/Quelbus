@@ -85,7 +85,7 @@ export default function NearbyScreen() {
               Arrêt le plus proche : {nearest.data.name} ({nearest.data.walk} m)
             </Muted>
           )}
-          <Muted>Estimations d’après les passages relevés, pas du temps réel.</Muted>
+          <Muted>D’après les bus en direct, ou estimé d’après les passages relevés.</Muted>
         </View>
       }
       ListEmptyComponent={
@@ -112,7 +112,7 @@ export default function NearbyScreen() {
                   {arrival.stop.name}
                   {arrival.stop.walk_m > 30 ? ` · ${arrival.stop.walk_m} m` : ''}
                 </Muted>
-                <Text style={styles.basis}>{basisLabel(first.days)}</Text>
+                <Text style={[styles.basis, first.live && styles.live]}>{basisLabel(first)}</Text>
               </View>
               <View style={styles.time}>
                 <Text style={styles.in}>{inLabel(minutesUntil(first.at, now))}</Text>
@@ -131,5 +131,6 @@ const styles = StyleSheet.create({
   time: { alignItems: 'flex-end', maxWidth: 120 },
   in: { fontWeight: '800', color: colors.accentInk, fontSize: 15, textAlign: 'right' },
   basis: { color: colors.faint, fontSize: 12 },
+  live: { color: colors.success, fontWeight: '700' },
   error: { color: colors.danger, textAlign: 'center' },
 })

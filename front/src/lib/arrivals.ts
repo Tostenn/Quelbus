@@ -7,9 +7,14 @@ export type Arrival = {
   line: { id: number; ref: string | null; name: string; slug: string; type: LineType; city: string | null }
   direction: { id: number; name: string; destination: string | null }
   stop: { id: number; name: string; slug: string; walk_m: number }
-  /** Passages habituels à venir ; days = nombre de jours où on l'a relevé */
-  next: { at: string; in_minutes: number; days: number }[]
+  /**
+   * Passages à venir : d'abord les bus en direct (live, stops_away = arrêts avant le vôtre),
+   * puis les passages habituels (days = nombre de jours où on l'a relevé)
+   */
+  next: Passage[]
 }
+
+export type Passage = { at: string; in_minutes: number; days: number; live?: boolean; stops_away?: number }
 
 type Position = { lat: number; lng: number }
 
@@ -103,4 +108,11 @@ export function inLabel(minutes: number): string {
 /** Passages encore à venir (on garde 2 min de retard possible). */
 export const upcoming = (arrival: Arrival, now: number) => arrival.next.filter((n) => minutesUntil(n.at, now) >= -2)
 
-export const basisLabel = (days: number) => (days > 1 ? `relevé ${days} jours` : 'relevé une fois')
+/** D'où vient l'heure annoncée : un bus en direct, ou les passages relevés les autres jours. */
+export function basisLabel(passage: Passage): string {
+  if (passage.live) {
+    const stops = passage.stops_away ?? 1
+    return `bus en direct${stops > 1 ? `, à ${stops} arrêts` : ', au prochain arrêt'}`
+  }
+  return passage.days > 1 ? `relevé ${passage.days} jours` : 'relevé une fois'
+}

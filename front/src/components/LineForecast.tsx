@@ -28,7 +28,7 @@ export default function LineForecast({ directionId, known }: Props) {
           Quand passe le prochain&nbsp;?
         </p>
         <p className="muted">
-          Pas de bus en direct sur ce sens. Avec votre position, on estime son passage à l’arrêt le plus proche, d’après
+          Avec votre position, on vous dit quand le prochain bus passe à l’arrêt le plus proche, d’après le bus en direct ou
           les trajets partagés par les voyageurs.
         </p>
         {here.state === 'denied' ? (
@@ -63,14 +63,16 @@ export default function LineForecast({ directionId, known }: Props) {
     <div className="forecast" aria-live="polite">
       <p className="forecast-title">
         <ClockCountdown size={20} aria-hidden="true" />
-        Prochain bus estimé à {arrival.stop.name}
+        {first.live ? 'Prochain bus à' : 'Prochain bus estimé à'} {arrival.stop.name}
       </p>
       <p className="forecast-time">
         <strong>vers {clock(first.at)}</strong> <span>{inLabel(minutes)}</span>
       </p>
       {later.length > 0 && <p className="muted">Puis vers {later.map((n) => clock(n.at)).join(', ')}</p>}
       <p className="forecast-basis">
-        Estimation, pas un bus en direct&nbsp;: {basisLabel(first.days)} à cette heure-là.
+        {first.live
+          ? `D’après sa position en ce moment : ${basisLabel(first)}.`
+          : `Estimation, pas un bus en direct : ${basisLabel(first)} à cette heure-là.`}
         {arrival.stop.walk_m > 30 && ` Arrêt à ${arrival.stop.walk_m} m de vous.`}
       </p>
     </div>

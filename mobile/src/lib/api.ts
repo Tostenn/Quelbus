@@ -97,7 +97,8 @@ export type Arrival = {
   line: { id: number; ref: string | null; name: string; slug: string; type: LineType; city: string | null }
   direction: { id: number; name: string; destination: string | null }
   stop: { id: number; name: string; slug: string; walk_m: number }
-  next: { at: string; in_minutes: number; days: number }[]
+  /** Bus en direct d'abord (live, stops_away), puis passages habituels (days) */
+  next: { at: string; in_minutes: number; days: number; live?: boolean; stops_away?: number }[]
 }
 
 export async function fetchSuggestions(query: string, city?: string, signal?: AbortSignal): Promise<Suggestion[]> {

@@ -39,6 +39,13 @@ export type Milestone = {
  */
 export const MILESTONES: Milestone[] = [
   {
+    date: '2026-12-23',
+    icon: Timer,
+    title: 'Quand arrive le bus que vous voyez en direct',
+    text: 'Un bus est suivi en direct sur votre ligne ? QuelBus calcule dans combien de minutes il arrive à votre arrêt, d’après sa position et le temps habituel entre deux arrêts.',
+    link: { label: 'Voir les passages près de moi', href: '/en-direct' },
+  },
+  {
     date: '2026-12-18',
     icon: AndroidLogo,
     title: 'L’application Android',
@@ -172,7 +179,6 @@ export function buildTimeline(stats: StatsMilestone[]): Milestone[] {
 }
 
 export const UPCOMING: { icon: Icon; title: string }[] = [
-  { icon: Timer, title: 'Quand un bus suivi en direct arrive à votre arrêt' },
   { icon: DeviceMobile, title: 'L’application sur le Play Store et sur iPhone' },
   { icon: Boat, title: 'Les bateaux-bus et le métro' },
 ]

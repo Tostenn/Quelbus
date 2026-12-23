@@ -5179,3 +5179,9 @@ button.line-row {
     animation: none !important;
   }
 }
+
+/* Passage annoncé d'après un bus en direct */
+.nearby-card-basis.is-live {
+  color: var(--success);
+  font-weight: 700;
+}

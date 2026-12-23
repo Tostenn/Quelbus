@@ -243,8 +243,8 @@ export default function Line() {
                 </ul>
               )}
 
-              {/* Pas de bus en direct sur ce sens : le prochain passage estimé, s'il y a des passages relevés */}
-              {direction.has_history && stops.length > 1 && buses.length === 0 && !sharing && (
+              {/* Quand passe le prochain bus : d'après le bus en direct, ou estimé d'après les passages relevés */}
+              {(direction.has_history || buses.length > 0) && stops.length > 1 && !sharing && (
                 <LineForecast
                   key={direction.id}
                   directionId={direction.id}

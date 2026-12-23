@@ -8,6 +8,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- Arrivée des bus en direct : quand un bus suivi en direct n'a pas encore passé votre arrêt, QuelBus dit dans combien de minutes il y arrive, d'après sa position et le temps habituel de chaque tronçon (vitesse moyenne de bus en ville là où rien n'est encore relevé). Sur « Bientôt près de vous », la fiche d'une ligne et l'onglet « Près de moi » de l'app.
 - Pendant les fêtes (1er décembre au 6 janvier), un bonnet de Noël se balance sur le « Q » de « Quel bus prendre ? » et coiffe le premier cercle du logo.
 
 ### Retiré

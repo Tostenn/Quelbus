@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\LineDirection;
 use App\Models\StopPassage;
 use App\Models\Trip;
+use App\Services\Live\RouteLine;
 use App\Services\Live\TripTracker;
 use App\Services\Transit\TransitImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -96,17 +97,53 @@ class ArrivalTest extends TestCase
         $this->assertSame([], $this->arrivals()->json('data'));
     }
 
-    public function test_a_live_bus_before_the_stop_takes_over_the_estimate(): void
+    /** Un bus en direct à mi-chemin entre l'arrêt 2 et l'arrêt 3 */
+    private function liveBus(): Trip
+    {
+        $live = app(TripTracker::class)->start($this->direction->line, $this->direction, 'web')['trip'];
+        $route = RouteLine::forDirection($this->direction);
+        $live->update([
+            'last_point_at' => now(),
+            'last_sequence' => 2,
+            'progress_m' => (int) round(($route->cumulative[1] + $route->cumulative[2]) / 2),
+        ]);
+
+        return $live;
+    }
+
+    public function test_a_live_bus_before_the_stop_gets_its_arrival_time(): void
     {
         $this->passage('2026-11-02 07:20:00');
-        $live = app(TripTracker::class)->start($this->direction->line, $this->direction, 'web')['trip'];
-        $live->update(['last_point_at' => now(), 'last_sequence' => 2]);
+        $live = $this->liveBus();
 
-        $this->assertSame([], $this->arrivals()->json('data'));
+        // Sans temps relevé entre les arrêts : ~550 m à 14 km/h, puis le passage habituel de 7 h 20
+        $next = $this->arrivals()->json('data.0.next');
+        $this->assertSame([true, false], array_column($next, 'live'));
+        $this->assertSame([2, 20], array_column($next, 'in_minutes'));
+        $this->assertSame(1, $next[0]['stops_away']);
 
-        // Le bus en direct a passé l'arrêt : le prochain reste estimé
-        $live->update(['last_sequence' => 3]);
-        $this->assertCount(1, $this->arrivals()->json('data'));
+        // Le bus en direct a passé l'arrêt : seul le passage habituel reste
+        $live->update(['last_sequence' => 3, 'progress_m' => 9999]);
+        $this->assertSame([false], array_column($this->arrivals()->json('data.0.next'), 'live'));
+    }
+
+    public function test_the_live_arrival_follows_the_usual_time_between_stops(): void
+    {
+        // D'habitude, 10 min de l'arrêt 2 à l'arrêt 3 : le bus à mi-chemin arrive dans 5 min
+        $trip = app(TripTracker::class)->start($this->direction->line, $this->direction, 'web')['trip'];
+        $trip->update(['status' => Trip::ENDED]);
+        foreach ([2 => '2026-11-02 08:00:00', 3 => '2026-11-02 08:10:00'] as $sequence => $at) {
+            $stop = $this->direction->stops()->wherePivot('sequence', $sequence)->firstOrFail();
+            StopPassage::create([
+                'trip_id' => $trip->id, 'line_direction_id' => $this->direction->id, 'stop_id' => $stop->id,
+                'sequence' => $sequence, 'passed_at' => Carbon::parse($at),
+            ]);
+        }
+        $this->liveBus();
+
+        $next = $this->arrivals()->json('data.0.next');
+        $this->assertTrue($next[0]['live']);
+        $this->assertSame(5, $next[0]['in_minutes']);
     }
 
     public function test_a_direction_can_be_asked_for_alone(): void
