@@ -6,7 +6,7 @@ Tarifs et horaires des lignes SOTRA, pour `php artisan transit:fares`.
   une ligne par sens.
 
 Usage :
-  python fares.py "../Lignes et tarifs SOTRA_Juillet 2024.pdf" "../horaires_sotra_avec_prix_liens_copiables (1).xlsx"
+  python fares.py sources/sotra-lignes-et-tarifs-2024-07.pdf sources/sotra-horaires.xlsx
 
 Sortie : data/fares.json
 """

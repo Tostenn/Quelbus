@@ -76,7 +76,7 @@ Bonus : verser les tracés validés dans OpenStreetMap (licence ODbL compatible)
 ### Données de départ
 
 - PDF juillet 2024 : tarif et type de toutes les lignes (MONBUS 200, URBAIN 200, MARCHE 200, WIBUS 300, NAVETTE 500, EXPRESS 500, MONBATO 150).
-- `horaires_sotra_avec_prix_liens_copiables (1).xlsx` : premier et dernier départ par sens pour 10 lignes (11, 13, 25, 39, 50, 603, 604, 712, 715, 716), avec la source (Linfodrome, document SOTRA).
+- `scraper/sources/sotra-horaires.xlsx` : premier et dernier départ par sens pour 10 lignes (11, 13, 25, 39, 50, 603, 604, 712, 715, 716), avec la source (Linfodrome, document SOTRA).
 - Source à suivre pour les horaires : les articles « infos pratiques » de Linfodrome (premiers départs, derniers passages). Récupération article par article, pas de scraping massif.
 
 ### Tâches

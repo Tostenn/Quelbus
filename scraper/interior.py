@@ -10,7 +10,7 @@ Une ligne dont un terminus n'a pas de position est gardée, mais sans arrêts : 
 dans la liste des lignes, pas dans la recherche.
 
 Usage :
-  python interior.py "../Lignes et tarifs SOTRA_Juillet 2024.pdf"
+  python interior.py sources/sotra-lignes-et-tarifs-2024-07.pdf
   python interior.py <pdf> --no-geocode     # ne garde que les positions déjà connues
 
 Sortie : data/interior_bus.json, au même format que data/abidjan_bus.json, avec en plus

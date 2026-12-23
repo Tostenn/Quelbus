@@ -55,7 +55,7 @@ document SOTRA « Lignes et tarifs » (numéro, tarif, type, deux terminus), et 
 avec Nominatim.
 
 ```bash
-python interior.py "../Lignes et tarifs SOTRA_Juillet 2024.pdf"
+python interior.py sources/sotra-lignes-et-tarifs-2024-07.pdf
 python interior.py <pdf> --no-geocode   # sans appel réseau (cache + corrections)
 ```
 
@@ -73,7 +73,7 @@ document SOTRA « Lignes et tarifs » (numéro, tarif, type, deux terminus), et 
 avec Nominatim.
 
 ```bash
-python interior.py "../Lignes et tarifs SOTRA_Juillet 2024.pdf"
+python interior.py sources/sotra-lignes-et-tarifs-2024-07.pdf
 python interior.py <pdf> --no-geocode   # sans appel réseau (cache + corrections)
 ```
 
@@ -87,7 +87,7 @@ python interior.py <pdf> --no-geocode   # sans appel réseau (cache + correction
 ## Tarifs et horaires : `fares.py`
 
 ```bash
-python fares.py "../Lignes et tarifs SOTRA_Juillet 2024.pdf" "../horaires_sotra_avec_prix_liens_copiables (1).xlsx"
+python fares.py sources/sotra-lignes-et-tarifs-2024-07.pdf sources/sotra-horaires.xlsx
 ```
 
 - Tarifs : numéro, prix et type de chaque ligne du document SOTRA (Abidjan et intérieur).
