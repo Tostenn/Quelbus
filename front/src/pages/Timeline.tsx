@@ -70,9 +70,20 @@ export default function Timeline() {
           <ol className="route timeline">
             {steps.map((step, i) => (
               <li key={step.title} className={`route-item${i === 0 ? ' is-end' : ''}`}>
-                <span className="timeline-icon" aria-hidden="true">
-                  <step.icon size={22} weight={i === 0 ? 'fill' : 'regular'} />
-                </span>
+                {step.person ? (
+                  <img
+                    className="timeline-icon timeline-photo"
+                    src={step.person.photo}
+                    alt={step.person.name}
+                    width="44"
+                    height="44"
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className="timeline-icon" aria-hidden="true">
+                    <step.icon size={22} weight={i === 0 ? 'fill' : 'regular'} />
+                  </span>
+                )}
                 <div>
                   <time dateTime={step.date}>{dateLabel(step.date)}</time>
                   <h3>{step.title}</h3>

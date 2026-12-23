@@ -27,6 +27,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 ### Ajouté
 
 - Page `/parcours` : les grandes étapes du projet et leurs dates, puis ce qui arrive. Elle remplace le bloc « Ce que fait QuelBus » de l'accueil. Étapes à compléter dans `front/src/lib/milestones.ts`.
+- Parcours : arrivée de Boubacar Sow dans le projet (1er novembre 2026), avec sa photo et son profil LinkedIn.
 - Les caps de visites et de trajets recherchés (1 000, 5 000, 10 000, 25 000…) s'ajoutent seuls au parcours, à la date où ils sont franchis (`GET /api/stats/milestones`, calculé depuis `daily_stats`). `php artisan stats:milestones` les affiche.
 - Accueil et page parcours : présentation de l'application Android, avec un accès à l'installation.
 - App mobile : onglet « En direct », avec les bus en ce moment sur une carte plein écran. La fiche d'une ligne a aussi sa carte en plein écran, avec un panneau à glisser et les bus en direct.

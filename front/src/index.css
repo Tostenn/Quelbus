@@ -2515,6 +2515,14 @@ dialog.report-sheet::backdrop {
   color: #fff;
 }
 
+/* Photo d'une personne qui rejoint le projet, à la place de l'icône */
+.timeline-photo {
+  position: relative;
+  z-index: 1;
+  object-fit: cover;
+  border-color: var(--accent);
+}
+
 .timeline-next .timeline-icon {
   border: 2px dashed var(--faint);
   color: var(--muted);

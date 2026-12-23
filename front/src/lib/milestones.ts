@@ -14,6 +14,7 @@ import {
   Shuffle,
   TiktokLogo,
   Timer,
+  UserPlus,
   UsersThree,
   WhatsappLogo,
   YoutubeLogo,
@@ -28,6 +29,8 @@ export type Milestone = {
   text?: string
   /** Page du site (« /… ») ou adresse externe */
   link?: { label: string; href: string }
+  /** Personne qui rejoint le projet : sa photo remplace l'icône */
+  person?: { name: string; photo: string }
 }
 
 /**
@@ -74,6 +77,14 @@ export const MILESTONES: Milestone[] = [
     icon: Shuffle,
     title: 'Les correspondances',
     text: 'Pas de ligne directe ? QuelBus dit où changer, avec tout le trajet sur une seule carte.',
+  },
+  {
+    date: '2026-11-01',
+    icon: UserPlus,
+    title: 'Boubacar Sow rejoint le projet',
+    text: 'Il participe au partage par WhatsApp, fournit les horaires des lignes et prend part à la réflexion sur la suite.',
+    link: { label: 'Son profil LinkedIn', href: 'https://www.linkedin.com/in/boubacar-sow-705ba4434/' },
+    person: { name: 'Boubacar Sow', photo: '/boubacar-sow.jpg' },
   },
   {
     date: '2026-10-31',
