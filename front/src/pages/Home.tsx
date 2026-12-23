@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import SantaHat from '../components/SantaHat'
+import { isFestiveSeason } from '../lib/festive'
 import AppPromo from '../components/AppPromo'
 import Creator from '../components/Creator'
 import LiveTeaser from '../components/LiveTeaser'
@@ -61,7 +63,14 @@ export default function Home() {
         <div className="container hero-inner">
           <div className="hero-copy">
             <h1>
-              Quel bus prendre&nbsp;? <span className="accent">On vous le dit.</span>
+              {isFestiveSeason() ? (
+                <span className="hat-letter">
+                  <SantaHat className="hat-letter-hat" />Q
+                </span>
+              ) : (
+                'Q'
+              )}
+              uel bus prendre&nbsp;? <span className="accent">On vous le dit.</span>
             </h1>
             <p className="lead">
               Dites d’où vous partez et où vous allez&nbsp;: QuelBus vous montre la ligne à prendre, où monter, combien
