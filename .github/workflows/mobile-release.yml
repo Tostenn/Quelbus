@@ -110,7 +110,7 @@ jobs:
         if: always()
         run: rm -rf "$RUNNER_TEMP/signature"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: quelbus-apk
           path: mobile/dist/quelbus.apk
